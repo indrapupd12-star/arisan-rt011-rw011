@@ -1,1431 +1,756 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ARISAN RT 011 RW 011</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --primary: #0f766e;
-      --primary-hover: #115e59;
-      --accent: #2563eb;
-      --danger: #dc2626;
-      --success-bg: #dcfce7;
-      --success-border: #16a34a;
-      --success-text: #14532d;
-      --table-zoom: 1;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 12px;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-
-    .app-container {
-      max-width: 1440px;
-      margin: 0 auto;
-    }
-
-    .header-card,
-    .panel-card,
-    .summary-card,
-    .table-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-    }
-
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .title-group h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      color: var(--primary);
-    }
-
-    .title-group p {
-      margin: 2px 0 0;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .auth-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .role-badge {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      background: #e2e8f0;
-      color: #334155;
-    }
-
-    .role-badge.active {
-      background: #ccfbf1;
-      color: #0f766e;
-    }
-
-    button,
-    input,
-    select {
-      font-family: inherit;
-      font-size: 0.9rem;
-    }
-
-    button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 7px;
-      font-weight: 500;
-      transition: background 0.15s ease, opacity 0.15s ease;
-    }
-
-    button:hover:not(:disabled) {
-      background: #e2e8f0;
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    button.btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    button.btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
-
-    button.btn-accent {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    button.btn-danger {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: #ffffff;
-    }
-
-    input,
-    select {
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 10px;
-      background: #ffffff;
-      color: var(--text);
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .summary-card .label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .summary-card .value {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .summary-card .sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .accordion-header {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      text-align: left;
-    }
-
-    .accordion-body {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .accordion-body[hidden] {
-      display: none;
-    }
-
-    .menu-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .menu-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .zoom-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .zoom-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .table-scroll-wrap {
-      width: 100%;
-      overflow-x: auto;
-      overflow-y: auto;
-      max-height: 70vh;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      touch-action: pan-x pan-y;
-    }
-
-    .table-zoom-stage {
-      display: inline-block;
-      min-width: 100%;
-      transform: scale(var(--table-zoom));
-      transform-origin: top left;
-      width: calc(100% / var(--table-zoom));
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-      background: #ffffff;
-    }
-
-    th,
-    td {
-      border: 1px solid var(--border);
-      padding: 6px 8px;
-      text-align: left;
-      white-space: nowrap;
-    }
-
-    thead th {
-      position: sticky;
-      top: 0;
-      background: #e2e8f0;
-      z-index: 2;
-    }
-
-    .col-center {
-      text-align: center;
-    }
-
-    .col-right {
-      text-align: right;
-    }
-
-    tr.winner-row {
-      background: var(--success-bg);
-      color: var(--success-text);
-      font-weight: 600;
-    }
-
-    tr.winner-row td {
-      border-color: var(--success-border);
-    }
-
-    .badge-winner {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 0.74rem;
-      background: #16a34a;
-      color: #ffffff;
-    }
-
-    .status-banner {
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      margin-bottom: 10px;
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
-    }
-
-    .status-banner.error {
-      background: #fef2f2;
-      color: #991b1b;
-      border-color: #fecaca;
-    }
-
-    .status-banner.ok {
-      background: #f0fdf4;
-      color: #166534;
-      border-color: #bbf7d0;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 9999;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 420px;
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 18px;
-      border: 1px solid var(--border);
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
-    }
-
-    .modal-box h2 {
-      margin: 0 0 6px;
-      font-size: 1.15rem;
-    }
-
-    .modal-box p {
-      margin: 0 0 12px;
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
-    .form-field {
-      margin-bottom: 12px;
-    }
-
-    .form-field label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .form-field input {
-      width: 100%;
-    }
-
-    .cred-hint {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.78rem;
-      color: #334155;
-      margin-bottom: 12px;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .firebase-config-area {
-      width: 100%;
-      min-height: 110px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.8rem;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 8px;
-    }
-  </style>
-</head>
-<body>
-  <div class="app-container">
-    <div class="header-card">
-      <div class="top-bar">
-        <div class="title-group">
-          <h1 id="appTitle">ARISAN RT 011 RW 011</h1>
-          <p id="appSubtitle">Bulak Teko, Kalideres • Rekap Pembayaran &amp; Penerima Arisan</p>
-        </div>
-        <div class="auth-bar">
-          <span id="roleBadge" class="role-badge">Mode: Publik (Lihat Saja)</span>
-          <button type="button" id="openLoginBtn" class="btn-primary">Login Admin / Pengurus</button>
-          <button type="button" id="logoutBtn" class="btn-danger" style="display:none;">Logout</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="statusBanner" class="status-banner">
-      Mode Publik aktif. Klik <strong>Login Admin / Pengurus</strong> untuk mengisi User &amp; Password dan membuka hak edit penuh.
-    </div>
-
-    <div class="summary-grid">
-      <div class="summary-card">
-        <div class="label">Total Peserta Aktif</div>
-        <div class="value" id="statParticipants">0</div>
-        <div class="sub" id="statFeeInfo">Iuran: Rp 30.000 / pertemuan</div>
-      </div>
-      <div class="summary-card">
-        <div class="label">Total yang menunggak pembayaran</div>
-        <div class="value" id="statArrearsAmount">Rp 0</div>
-        <div class="sub" id="statArrearsCount">0 iuran belum lunas</div>
-      </div>
-      <div class="summary-card">
-        <div class="label">Jadwal Bulan Terpilih</div>
-        <div class="value" id="statSelectedMonth">-</div>
-        <div class="sub" id="statMonthWinner">Penerima: -</div>
-      </div>
-      <div class="summary-card">
-        <div class="label">Status Sinkronisasi</div>
-        <div class="value" id="statSyncMode">Publik</div>
-        <div class="sub" id="statSyncDetail">DB: arisan-rt011-rw011</div>
-      </div>
-    </div>
-
-    <div class="panel-card">
-      <button type="button" class="accordion-header" data-target="menu1Body" aria-expanded="false">
-        <span>1. Pencarian, Filter &amp; Jadwal Bulan (s.d. Des 2032)</span>
-        <span id="menu1Icon">+</span>
-      </button>
-      <div id="menu1Body" class="accordion-body" hidden>
-        <div class="menu-row">
-          <input type="text" id="searchInput" placeholder="Cari nama peserta..." />
-          <select id="monthSelect"></select>
-          <select id="filterStatusSelect">
-            <option value="all">Semua Peserta</option>
-            <option value="paid">Sudah Bayar (Bulan Ini)</option>
-            <option value="unpaid">Menunggak (Bulan Ini)</option>
-            <option value="winner">Penerima Arisan (Bulan Ini)</option>
-          </select>
-          <button type="button" id="btnCheckAllFiltered" class="edit-only" disabled>Centang Terfilter</button>
-          <button type="button" id="btnUncheckAllFiltered" class="edit-only" disabled>Batal Centang Terfilter</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel-card">
-      <button type="button" class="accordion-header" data-target="menu2Body" aria-expanded="false">
-        <span>2. Kelola Peserta, Iuran &amp; Penerima Arisan</span>
-        <span id="menu2Icon">+</span>
-      </button>
-      <div id="menu2Body" class="accordion-body" hidden>
-        <div class="menu-row">
-          <input type="text" id="newParticipantName" placeholder="Nama peserta baru..." class="edit-only" disabled />
-          <input type="text" id="newParticipantPhone" placeholder="No Tlp (opsional)" class="edit-only" disabled />
-          <button type="button" id="btnAddParticipant" class="btn-primary edit-only" disabled>Tambah Peserta</button>
-          <input type="number" id="feePerTurnInput" min="1000" step="1000" placeholder="Nominal iuran" class="edit-only" disabled />
-          <button type="button" id="btnUpdateFee" class="edit-only" disabled>Simpan Iuran</button>
-        </div>
-        <div class="menu-row">
-          <label for="winnerSelect"><strong>Penerima Arisan Bulan Terpilih:</strong></label>
-          <select id="winnerSelect" class="edit-only" disabled></select>
-          <button type="button" id="btnSetWinner" class="btn-accent edit-only" disabled>Tetapkan Penerima</button>
-          <button type="button" id="btnClearWinner" class="edit-only" disabled>Kosongkan Penerima</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel-card">
-      <button type="button" class="accordion-header" data-target="menu3Body" aria-expanded="false">
-        <span>3. Judul / Info, Firebase Realtime DB, Ekspor &amp; Reset</span>
-        <span id="menu3Icon">+</span>
-      </button>
-      <div id="menu3Body" class="accordion-body" hidden>
-        <div class="menu-row">
-          <input type="text" id="editTitleInput" placeholder="Judul aplikasi" class="edit-only" disabled />
-          <input type="text" id="editSubtitleInput" placeholder="Subjudul / info" class="edit-only" disabled />
-          <button type="button" id="btnSaveMeta" class="edit-only" disabled>Simpan Judul / Info</button>
-        </div>
-        <div class="menu-row">
-          <label for="fbPathInput"><strong>Path RTDB:</strong></label>
-          <input type="text" id="fbPathInput" value="arisan_rt011_rw011_state" class="edit-only" disabled />
-          <label class="edit-only">
-            <input type="checkbox" id="autoPushCheckbox" class="edit-only" disabled /> Auto Push saat Edit
-          </label>
-          <button type="button" id="btnSaveFirebaseCfg" class="edit-only" disabled>Simpan Config Firebase</button>
-          <button type="button" id="btnPushFirebase" class="btn-primary edit-only" disabled>Simpan / Push Firebase</button>
-          <button type="button" id="btnPullFirebase" class="btn-accent">Tarik Data Cloud</button>
-        </div>
-        <div class="menu-row">
-          <textarea id="firebaseConfigJson" class="firebase-config-area edit-only" disabled></textarea>
-        </div>
-        <div class="menu-row">
-          <button type="button" id="btnExportJson">Ekspor JSON</button>
-          <button type="button" id="btnResetDefault" class="btn-danger edit-only" disabled>Reset Data Awal</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="table-card">
-      <div class="zoom-toolbar">
-        <strong>Tabel Pembayaran &amp; Jadwal Arisan</strong>
-        <div class="zoom-controls">
-          <button type="button" id="zoomOutBtn" title="Perkecil Tabel">Zoom -</button>
-          <span id="zoomLabel">100%</span>
-          <button type="button" id="zoomInBtn" title="Perbesar Tabel">Zoom +</button>
-          <button type="button" id="zoomResetBtn" title="Reset Zoom">Reset</button>
-        </div>
-      </div>
-
-      <div class="table-scroll-wrap" id="paymentScrollWrap">
-        <div class="table-zoom-stage" id="paymentZoomStage">
-          <table id="paymentTable">
-            <thead id="paymentTableHead"></thead>
-            <tbody id="paymentTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <div class="table-card" id="recipientBelowSection">
-      <div class="zoom-toolbar">
-        <strong>Penerima Arisan (Cocok)</strong>
-        <span id="recipientSummaryText" style="font-size:0.85rem;color:var(--muted);">Daftar jadwal &amp; penerima arisan</span>
-      </div>
-      <div class="table-scroll-wrap" id="recipientScrollWrap">
-        <div class="table-zoom-stage" id="recipientZoomStage">
-          <table id="recipientBelowTable">
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>Bulan</th>
-                <th>Penerima Arisan</th>
-                <th class="col-center">Status Kecocokan</th>
-                <th class="col-right">Estimasi Dana</th>
-              </tr>
-            </thead>
-            <tbody id="recipientBelowBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
-    <div class="modal-box">
-      <h2 id="loginModalTitle">Login Admin / Pengurus Arisan</h2>
-      <p>Masukkan User dan Password untuk membuka akses edit penuh.</p>
-
-      <div class="cred-hint">
-        <div><strong>Admin:</strong> User <code>adminadminrt011</code> • Pass <code>adminadminrt011</code></div>
-        <div><strong>Pengurus Arisan:</strong> User <code>pengurusrt011</code> • Pass <code>pengurusrt011</code></div>
-      </div>
-
-      <form id="loginForm">
-        <div class="form-field">
-          <label for="loginUserInput">User</label>
-          <input type="text" id="loginUserInput" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Ketik user..." />
-        </div>
-        <div class="form-field">
-          <label for="loginPassInput">Password</label>
-          <input type="password" id="loginPassInput" autocomplete="current-password" required placeholder="Ketik password..." />
-        </div>
-        <div id="loginErrorMsg" style="color:#dc2626;font-size:0.84rem;margin-bottom:10px;display:none;"></div>
-        <div class="modal-actions">
-          <button type="button" id="cancelLoginBtn">Batal</button>
-          <button type="submit" class="btn-primary">Masuk</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      "use strict";
-
-      const STORAGE_KEY_CURRENT = "ARISAN_RT011_RW011_STATE_V20";
-      const LEGACY_KEYS = [
-        "ARISAN_RT011_RW011_STATE_V19",
-        "ARISAN_RT011_RW011_STATE_V18",
-        "ARISAN_RT011_RW011_STATE_V17",
-        "ARISAN_RT011_RW011_STATE_V16",
-        "ARISAN_RT011_RW011_STATE_V15",
-        "ARISAN_RT011_RW011_STATE_V14",
-        "ARISAN_RT011_RW011_STATE_V13",
-        "ARISAN_RT011_RW011_STATE_V12",
-        "ARISAN_RT011_RW011_STATE_V11",
-        "ARISAN_RT011_RW011_STATE_V10",
-        "ARISAN_RT011_RW011_STATE_V9",
-        "ARISAN_RT011_RW011_STATE_V8",
-        "ARISAN_RT011_RW011_STATE_V7",
-        "ARISAN_RT011_RW011_STATE_V6",
-        "ARISAN_RT011_RW011_STATE_V5"
-      ];
-      const SESSION_ROLE_KEY = "ARISAN_RT011_RW011_SESSION_ROLE";
-
-      const DEFAULT_FIREBASE_CONFIG = {
-        apiKey: "AIzaSy_ISI_API_KEY_ANDA",
-        authDomain: "arisan-rt011-rw011.firebaseapp.com",
-        databaseURL: "https://arisan-rt011-rw011-default-rtdb.firebaseio.com",
-        projectId: "arisan-rt011-rw011",
-        storageBucket: "arisan-rt011-rw011.appspot.com",
-        messagingSenderId: "000000000000",
-        appId: "1:000000000000:web:arisanrt011rw011"
-      };
-
-      const DEFAULT_PARTICIPANTS = [
-        { name: "KARSONO", phone: "081284189259" },
-        { name: "AGUS SETIAWAN", phone: "08120129436" },
-        { name: "ALDI SERVICE (SABIDEN )", phone: "085840015262" },
-        { name: "AZIS KRISDIYANTO", phone: "081248571617" },
-        { name: "ANGGA TRIYONO ( KEKE )", phone: "085772341868" },
-        { name: "ADE ABIDIN", phone: "087825017081" },
-        { name: "ANWAR WIDODO ( IYAL )", phone: "82113856394" },
-        { name: "ROHIDIN ( AFDHAL )", phone: "087825017081" },
-        { name: "SURYAMAN", phone: "081387901028" },
-        { name: "IWAN SUDARSONO", phone: "083141025934" },
-        { name: "LEO TRITOP ( RANI )", phone: "" },
-        { name: "SINAMBELA", phone: "085840015262" },
-        { name: "WARTONO", phone: "081281385774" },
-        { name: "RUSLAN AKBP", phone: "08179999939" },
-        { name: "FATHUR ROZY", phone: "085777818323" },
-        { name: "MASKURI", phone: "082124112761" },
-        { name: "MUFRONI", phone: "08164666687" },
-        { name: "SAMAN ( SINTA )", phone: "081288991919" },
-        { name: "YOHANES", phone: "083876555545" },
-        { name: "PANE ( SAHALA )", phone: "" },
-        { name: "NURHADI", phone: "" },
-        { name: "NURHAMZAH ( KOJEN 2 )", phone: "085773413550" },
-        { name: "LARIDWAN", phone: "085215329493" },
-        { name: "TOGA BUTAR BUTAR", phone: "" },
-        { name: "KAMID", phone: "085891719208" },
-        { name: "TUKIMIN", phone: "" },
-        { name: "KOJEN", phone: "085773413550" },
-        { name: "SARIMULYO", phone: "08128637382" },
-        { name: "SURATMAN", phone: "081319008650" },
-        { name: "SLAMET", phone: "085691722436" },
-        { name: "TARYAN", phone: "" },
-        { name: "ERIF ISKANDAR", phone: "085772341868" },
-        { name: "NURSAUDI", phone: "08111637894" },
-        { name: "ABDUL BASITH", phone: "08999975763" },
-        { name: "RUSMAN", phone: "" },
-        { name: "SIGIT DARYONO", phone: "081293146797" },
-        { name: "INDRA", phone: "08118692947" },
-        { name: "SUPARMIN", phone: "081388701110" }
-      ];
-
-      function generateMonthsUpToDec2032(startYear, startMonthIndex) {
-        const bulanNama = [
-          "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-          "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
-        ];
-        const list = [];
-        let y = startYear;
-        let m = startMonthIndex;
-        while (y < 2032 || (y === 2032 && m <= 11)) {
-          const mm = String(m + 1).padStart(2, "0");
-          list.push({
-            key: y + "-" + mm,
-            label: bulanNama[m] + " " + y
-          });
-          m += 1;
-          if (m > 11) {
-            m = 0;
-            y += 1;
-          }
-        }
-        return list;
-      }
-
-      const MONTH_SCHEDULE = generateMonthsUpToDec2032(2026, 6);
-
-      function createDefaultState() {
-        const participants = DEFAULT_PARTICIPANTS.map((item, idx) => ({
-          id: "P" + String(idx + 1).padStart(2, "0"),
-          name: item.name,
-          phone: item.phone || ""
-        }));
-        const payments = {};
-        const winners = {};
-        MONTH_SCHEDULE.forEach((m, idx) => {
-          payments[m.key] = {};
-          participants.forEach((p) => {
-            payments[m.key][p.id] = false;
-          });
-          winners[m.key] = participants[idx % participants.length].id;
-        });
-
-        return {
-          version: 20,
-          title: "ARISAN RT 011 RW 011",
-          subtitle: "Bulak Teko, Kalideres • Rekap Pembayaran & Penerima Arisan",
-          feePerTurn: 30000,
-          participants: participants,
-          payments: payments,
-          winners: winners,
-          credentials: {
-            adminUser: "adminadminrt011",
-            adminPass: "adminadminrt011",
-            pengurusUser: "pengurusrt011",
-            pengurusPass: "pengurusrt011"
-          },
-          firebase: {
-            dbType: "rtdb",
-            path: "arisan_rt011_rw011_state",
-            autoPush: false,
-            config: Object.assign({}, DEFAULT_FIREBASE_CONFIG)
-          }
-        };
-      }
-
-      let memoryFallbackState = createDefaultState();
-
-      function normalizeState(raw) {
-        const base = createDefaultState();
-        if (!raw || typeof raw !== "object") return base;
-
-        if (typeof raw.title === "string" && raw.title.trim()) {
-          base.title = raw.title.trim();
-        }
-        if (typeof raw.subtitle === "string" && raw.subtitle.trim()) {
-          base.subtitle = raw.subtitle.trim();
-        }
-        if (typeof raw.feePerTurn === "number" && Number.isFinite(raw.feePerTurn) && raw.feePerTurn > 0) {
-          base.feePerTurn = Math.round(raw.feePerTurn);
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARISAN RT 011 RW 011</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Firebase SDK (Compat CDN) agar bisa langsung di-host di GitHub Pages statis tanpa build step -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <style>
+        /* Alur dokumen normal: tidak menggunakan height: 100vh atau overflow: hidden yang memotong tabel */
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            display: block;
+            width: 100%;
+            height: auto;
+            min-height: 100vh;
+            overflow-x: auto;
+            overflow-y: visible;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-family: "Inter", Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            line-height: 1.45;
+            box-sizing: border-box;
         }
 
-        if (Array.isArray(raw.participants) && raw.participants.length > 0) {
-          base.participants = raw.participants.map((item, i) => {
-            if (typeof item === "string") {
-              return { id: "P" + String(i + 1).padStart(2, "0"), name: item, phone: "" };
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        .page-container {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            overflow: visible;
+            padding: 14px;
+        }
+
+        .card-surface {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+        }
+
+        /* Header ringkas + Tombol Login Pengurus Arisan & Login Admin */
+        .top-header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: 0.2px;
+        }
+
+        .header-subtitle {
+            margin: 2px 0 0 0;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .header-status-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            height: 30px;
+            padding: 0 11px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .chip-storage {
+            background-color: #eff6ff;
+            border: 1px solid #93c5fd;
+            color: #1e40af;
+        }
+
+        .chip-lunas {
+            background-color: #dcfce7;
+            border: 1px solid #4ade80;
+            color: #166534;
+        }
+
+        .chip-tunggakan {
+            background-color: #fee2e2;
+            border: 1px solid #f87171;
+            color: #991b1b;
+        }
+
+        .chip-readonly {
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .chip-role-active {
+            background-color: #dcfce7;
+            border: 1px solid #16a34a;
+            color: #14532d;
+        }
+
+        /* 4 Kartu Ringkasan Utama */
+        .summary-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(170px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .summary-grid-4 {
+                grid-template-columns: repeat(2, minmax(150px, 1fr));
             }
-            return {
-              id: (item && item.id) ? String(item.id) : "P" + String(i + 1).padStart(2, "0"),
-              name: (item && item.name) ? String(item.name) : "Peserta " + (i + 1),
-              phone: (item && item.phone) ? String(item.phone) : ""
-            };
-          });
         }
 
-        MONTH_SCHEDULE.forEach((m) => {
-          base.payments[m.key] = {};
-          const rawMonthPay = (raw.payments && raw.payments[m.key]) || {};
-          base.participants.forEach((p) => {
-            base.payments[m.key][p.id] = Boolean(rawMonthPay[p.id]);
-          });
-          if (raw.winners && typeof raw.winners[m.key] === "string") {
-            base.winners[m.key] = raw.winners[m.key];
-          }
-        });
-
-        if (raw.firebase && typeof raw.firebase === "object") {
-          if (typeof raw.firebase.path === "string" && raw.firebase.path.trim()) {
-            base.firebase.path = raw.firebase.path.trim();
-          }
-          base.firebase.autoPush = Boolean(raw.firebase.autoPush);
-          if (raw.firebase.config && typeof raw.firebase.config === "object") {
-            base.firebase.config = Object.assign({}, DEFAULT_FIREBASE_CONFIG, raw.firebase.config);
-          }
-        }
-
-        base.version = 20;
-        return base;
-      }
-
-      function readStorageSafe(key) {
-        try {
-          return window.localStorage.getItem(key);
-        } catch (_err) {
-          return null;
-        }
-      }
-
-      function writeStorageSafe(key, value) {
-        try {
-          window.localStorage.setItem(key, value);
-          return true;
-        } catch (_err) {
-          return false;
-        }
-      }
-
-      function loadState() {
-        const currentRaw = readStorageSafe(STORAGE_KEY_CURRENT);
-        if (currentRaw) {
-          try {
-            const parsed = JSON.parse(currentRaw);
-            const normalized = normalizeState(parsed);
-            memoryFallbackState = normalized;
-            return normalized;
-          } catch (_e) {
-            // lanjut ke migrasi / fallback
-          }
-        }
-
-        for (let i = 0; i < LEGACY_KEYS.length; i += 1) {
-          const legacyRaw = readStorageSafe(LEGACY_KEYS[i]);
-          if (legacyRaw) {
-            try {
-              const migrated = normalizeState(JSON.parse(legacyRaw));
-              memoryFallbackState = migrated;
-              writeStorageSafe(STORAGE_KEY_CURRENT, JSON.stringify(migrated));
-              return migrated;
-            } catch (_e2) {
-              // lanjut ke key berikutnya
+        @media (max-width: 520px) {
+            .summary-grid-4 {
+                grid-template-columns: 1fr;
             }
-          }
         }
 
-        return memoryFallbackState;
-      }
-
-      let state = loadState();
-      let selectedMonthKey = MONTH_SCHEDULE[0].key;
-      let currentRole = null;
-      let zoomLevel = 1.0;
-
-      try {
-        const savedRole = window.sessionStorage.getItem(SESSION_ROLE_KEY);
-        if (savedRole === "admin" || savedRole === "pengurus") {
-          currentRole = savedRole;
-        }
-      } catch (_sErr) {
-        // abaikan jika sessionStorage diblokir
-      }
-
-      function canEdit() {
-        return currentRole === "admin" || currentRole === "pengurus";
-      }
-
-      function formatRupiah(num) {
-        return "Rp " + Number(num || 0).toLocaleString("id-ID");
-      }
-
-      function setBanner(message, type) {
-        const el = document.getElementById("statusBanner");
-        el.className = "status-banner" + (type ? " " + type : "");
-        el.innerHTML = message;
-      }
-
-      function persistState(skipAutoPush) {
-        memoryFallbackState = state;
-        writeStorageSafe(STORAGE_KEY_CURRENT, JSON.stringify(state));
-        if (!skipAutoPush && canEdit() && state.firebase && state.firebase.autoPush) {
-          pushToFirebase(true);
-        }
-      }
-
-      function applyRolePermissions() {
-        const editable = canEdit();
-        const badge = document.getElementById("roleBadge");
-        const openLoginBtn = document.getElementById("openLoginBtn");
-        const logoutBtn = document.getElementById("logoutBtn");
-
-        if (currentRole === "admin") {
-          badge.textContent = "Role: Admin (Edit Penuh)";
-          badge.className = "role-badge active";
-          openLoginBtn.style.display = "none";
-          logoutBtn.style.display = "inline-block";
-        } else if (currentRole === "pengurus") {
-          badge.textContent = "Role: Pengurus Arisan (Edit Penuh)";
-          badge.className = "role-badge active";
-          openLoginBtn.style.display = "none";
-          logoutBtn.style.display = "inline-block";
-        } else {
-          badge.textContent = "Mode: Publik (Lihat Saja)";
-          badge.className = "role-badge";
-          openLoginBtn.style.display = "inline-block";
-          logoutBtn.style.display = "none";
+        .summary-box {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px 12px;
         }
 
-        document.querySelectorAll(".edit-only").forEach((el) => {
-          el.disabled = !editable;
-        });
-
-        document.querySelectorAll(".payment-checkbox").forEach((cb) => {
-          cb.disabled = !editable;
-        });
-      }
-
-      function getFilteredParticipants() {
-        const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-        const statusFilter = document.getElementById("filterStatusSelect").value || "all";
-        const monthPay = state.payments[selectedMonthKey] || {};
-        const winnerId = state.winners[selectedMonthKey] || "";
-
-        return state.participants.filter((p) => {
-          const matchesName = !q || p.name.toLowerCase().includes(q) || (p.phone && p.phone.toLowerCase().includes(q));
-          if (!matchesName) return false;
-          const isPaid = Boolean(monthPay[p.id]);
-          const isWinner = p.id === winnerId;
-          if (statusFilter === "paid") return isPaid;
-          if (statusFilter === "unpaid") return !isPaid;
-          if (statusFilter === "winner") return isWinner;
-          return true;
-        });
-      }
-
-      function renderSummary() {
-        const totalParticipants = state.participants.length;
-        document.getElementById("statParticipants").textContent = String(totalParticipants);
-        document.getElementById("statFeeInfo").textContent = "Iuran: " + formatRupiah(state.feePerTurn) + " / pertemuan";
-
-        let unpaidCount = 0;
-        MONTH_SCHEDULE.forEach((m) => {
-          const mp = state.payments[m.key] || {};
-          state.participants.forEach((p) => {
-            if (!mp[p.id]) unpaidCount += 1;
-          });
-        });
-
-        const totalArrears = unpaidCount * state.feePerTurn;
-        document.getElementById("statArrearsAmount").textContent = formatRupiah(totalArrears);
-        document.getElementById("statArrearsCount").textContent = unpaidCount + " iuran belum lunas";
-
-        const monthObj = MONTH_SCHEDULE.find((m) => m.key === selectedMonthKey) || MONTH_SCHEDULE[0];
-        document.getElementById("statSelectedMonth").textContent = monthObj.label;
-
-        const winnerId = state.winners[selectedMonthKey];
-        const winnerObj = state.participants.find((p) => p.id === winnerId);
-        document.getElementById("statMonthWinner").textContent = "Penerima: " + (winnerObj ? winnerObj.name : "-");
-
-        document.getElementById("statSyncMode").textContent = currentRole ? "Aktif (" + currentRole.toUpperCase() + ")" : "Publik";
-        document.getElementById("statSyncDetail").textContent = "DB: " + (state.firebase.config.projectId || "arisan-rt011-rw011");
-      }
-
-      function renderMonthAndWinnerControls() {
-        const monthSelect = document.getElementById("monthSelect");
-        monthSelect.innerHTML = "";
-        MONTH_SCHEDULE.forEach((m) => {
-          const opt = document.createElement("option");
-          opt.value = m.key;
-          opt.textContent = m.label;
-          if (m.key === selectedMonthKey) opt.selected = true;
-          monthSelect.appendChild(opt);
-        });
-
-        const winnerSelect = document.getElementById("winnerSelect");
-        winnerSelect.innerHTML = "";
-        const emptyOpt = document.createElement("option");
-        emptyOpt.value = "";
-        emptyOpt.textContent = "-- Pilih Penerima --";
-        winnerSelect.appendChild(emptyOpt);
-
-        const currentWinner = state.winners[selectedMonthKey] || "";
-        state.participants.forEach((p) => {
-          const opt = document.createElement("option");
-          opt.value = p.id;
-          opt.textContent = p.name;
-          if (p.id === currentWinner) opt.selected = true;
-          winnerSelect.appendChild(opt);
-        });
-      }
-
-      function renderPaymentTable() {
-        const thead = document.getElementById("paymentTableHead");
-        const tbody = document.getElementById("paymentTableBody");
-        const monthObj = MONTH_SCHEDULE.find((m) => m.key === selectedMonthKey) || MONTH_SCHEDULE[0];
-        const monthPay = state.payments[selectedMonthKey] || {};
-        const winnerId = state.winners[selectedMonthKey] || "";
-        const filtered = getFilteredParticipants();
-
-        thead.innerHTML = `
-          <tr>
-            <th class="col-center">No</th>
-            <th>Nama Peserta</th>
-            <th>No Tlp</th>
-            <th class="col-center">Lunas (${monthObj.label})</th>
-            <th class="col-right">Iuran (${monthObj.label})</th>
-            <th class="col-center">Total Bulan Lunas</th>
-            <th>Status Penerima</th>
-          </tr>
-        `;
-
-        tbody.innerHTML = "";
-        if (filtered.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="col-center">Tidak ada peserta yang cocok dengan filter.</td></tr>`;
-          return;
+        .summary-box.box-alert {
+            background-color: #fef2f2;
+            border-color: #fca5a5;
         }
 
-        filtered.forEach((p, index) => {
-          const isPaid = Boolean(monthPay[p.id]);
-          const isWinner = p.id === winnerId;
-          let paidMonthsCount = 0;
-          MONTH_SCHEDULE.forEach((m) => {
-            if (state.payments[m.key] && state.payments[m.key][p.id]) {
-              paidMonthsCount += 1;
-            }
-          });
-
-          const tr = document.createElement("tr");
-          if (isWinner) {
-            tr.className = "winner-row";
-          }
-
-          const winnerBadge = isWinner
-            ? `<span class="badge-winner">Penerima Arisan</span>`
-            : "-";
-
-          tr.innerHTML = `
-            <td class="col-center">${index + 1}</td>
-            <td>${escapeHtml(p.name)}</td>
-            <td>${escapeHtml(p.phone || "-")}</td>
-            <td class="col-center">
-              <input type="checkbox" class="payment-checkbox" data-pid="${escapeHtml(p.id)}" ${isPaid ? "checked" : ""} ${canEdit() ? "" : "disabled"} />
-            </td>
-            <td class="col-right">${isPaid ? formatRupiah(state.feePerTurn) : "Rp 0"}</td>
-            <td class="col-center">${paidMonthsCount} / ${MONTH_SCHEDULE.length}</td>
-            <td>${isWinner ? "Terpilih " + winnerBadge : winnerBadge}</td>
-          `;
-          tbody.appendChild(tr);
-        });
-
-        tbody.querySelectorAll(".payment-checkbox").forEach((cb) => {
-          cb.addEventListener("change", (ev) => {
-            if (!canEdit()) {
-              ev.target.checked = !ev.target.checked;
-              return;
-            }
-            const pid = ev.target.getAttribute("data-pid");
-            if (!state.payments[selectedMonthKey]) state.payments[selectedMonthKey] = {};
-            state.payments[selectedMonthKey][pid] = Boolean(ev.target.checked);
-            persistState(false);
-            renderAll();
-          });
-        });
-      }
-
-      function renderRecipientBelowTable() {
-        const tbody = document.getElementById("recipientBelowBody");
-        const summaryText = document.getElementById("recipientSummaryText");
-        tbody.innerHTML = "";
-
-        const totalPool = state.participants.length * state.feePerTurn;
-        summaryText.textContent = "Estimasi dana per putaran: " + formatRupiah(totalPool);
-
-        MONTH_SCHEDULE.forEach((m, idx) => {
-          const wId = state.winners[m.key] || "";
-          const wObj = state.participants.find((p) => p.id === wId);
-          const isSelectedMonth = m.key === selectedMonthKey;
-          const tr = document.createElement("tr");
-          if (wObj && isSelectedMonth) {
-            tr.className = "winner-row";
-          }
-          tr.innerHTML = `
-            <td>${idx + 1}</td>
-            <td>${escapeHtml(m.label)}</td>
-            <td>${wObj ? escapeHtml(wObj.name) : "Belum ditentukan"}</td>
-            <td class="col-center">${wObj ? "Cocok / Terjadwal" : "Menunggu"}</td>
-            <td class="col-right">${formatRupiah(totalPool)}</td>
-          `;
-          tbody.appendChild(tr);
-        });
-      }
-
-      function syncSettingsInputs() {
-        document.getElementById("appTitle").textContent = state.title;
-        document.getElementById("appSubtitle").textContent = state.subtitle;
-        document.getElementById("editTitleInput").value = state.title;
-        document.getElementById("editSubtitleInput").value = state.subtitle;
-        document.getElementById("feePerTurnInput").value = String(state.feePerTurn);
-        document.getElementById("fbPathInput").value = state.firebase.path || "arisan_rt011_rw011_state";
-        document.getElementById("autoPushCheckbox").checked = Boolean(state.firebase.autoPush);
-        document.getElementById("firebaseConfigJson").value = JSON.stringify(state.firebase.config, null, 2);
-      }
-
-      function renderAll() {
-        syncSettingsInputs();
-        renderMonthAndWinnerControls();
-        renderSummary();
-        renderPaymentTable();
-        renderRecipientBelowTable();
-        applyRolePermissions();
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      document.querySelectorAll(".accordion-header").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const targetId = btn.getAttribute("data-target");
-          const body = document.getElementById(targetId);
-          const icon = btn.querySelector("span:last-child");
-          const isHidden = body.hasAttribute("hidden");
-          if (isHidden) {
-            body.removeAttribute("hidden");
-            btn.setAttribute("aria-expanded", "true");
-            if (icon) icon.textContent = "-";
-          } else {
-            body.setAttribute("hidden", "");
-            btn.setAttribute("aria-expanded", "false");
-            if (icon) icon.textContent = "+";
-          }
-        });
-      });
-
-      const loginModal = document.getElementById("loginModal");
-      const openLoginBtn = document.getElementById("openLoginBtn");
-      const cancelLoginBtn = document.getElementById("cancelLoginBtn");
-      const logoutBtn = document.getElementById("logoutBtn");
-      const loginForm = document.getElementById("loginForm");
-      const loginUserInput = document.getElementById("loginUserInput");
-      const loginPassInput = document.getElementById("loginPassInput");
-      const loginErrorMsg = document.getElementById("loginErrorMsg");
-
-      function openLoginDialog() {
-        loginErrorMsg.style.display = "none";
-        loginErrorMsg.textContent = "";
-        loginUserInput.value = "";
-        loginPassInput.value = "";
-        loginModal.classList.add("open");
-        setTimeout(() => loginUserInput.focus(), 40);
-      }
-
-      function closeLoginDialog() {
-        loginModal.classList.remove("open");
-      }
-
-      openLoginBtn.addEventListener("click", openLoginDialog);
-      cancelLoginBtn.addEventListener("click", closeLoginDialog);
-
-      loginModal.addEventListener("click", (ev) => {
-        if (ev.target === loginModal) {
-          closeLoginDialog();
-        }
-      });
-
-      loginForm.addEventListener("submit", (ev) => {
-        ev.preventDefault();
-        const u = (loginUserInput.value || "").trim();
-        const p = (loginPassInput.value || "").trim();
-        const creds = state.credentials || {
-          adminUser: "adminadminrt011",
-          adminPass: "adminadminrt011",
-          pengurusUser: "pengurusrt011",
-          pengurusPass: "pengurusrt011"
-        };
-
-        if (u === creds.adminUser && p === creds.adminPass) {
-          currentRole = "admin";
-        } else if (u === creds.pengurusUser && p === creds.pengurusPass) {
-          currentRole = "pengurus";
-        } else {
-          loginErrorMsg.textContent = "User atau Password tidak sesuai. Periksa kembali tanpa spasi.";
-          loginErrorMsg.style.display = "block";
-          return;
+        .summary-box.box-ok {
+            background-color: #f0fdf4;
+            border-color: #86efac;
         }
 
-        try {
-          window.sessionStorage.setItem(SESSION_ROLE_KEY, currentRole);
-        } catch (_e) {
-          // abaikan jika diblokir
+        .summary-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #475569;
+            letter-spacing: 0.3px;
         }
 
-        closeLoginDialog();
-        applyRolePermissions();
-        renderAll();
-        setBanner(
-          "Login berhasil sebagai <strong>" + (currentRole === "admin" ? "Admin" : "Pengurus Arisan") + "</strong>. Semua menu edit sudah aktif.",
-          "ok"
-        );
-      });
-
-      logoutBtn.addEventListener("click", () => {
-        currentRole = null;
-        try {
-          window.sessionStorage.removeItem(SESSION_ROLE_KEY);
-        } catch (_e) {
-          // abaikan
+        .summary-box.box-alert .summary-label {
+            color: #991b1b;
         }
-        applyRolePermissions();
-        renderAll();
-        setBanner("Anda telah logout. Kembali ke <strong>Mode Publik (Lihat Saja)</strong>.", "");
-      });
 
-      document.getElementById("searchInput").addEventListener("input", () => {
-        renderPaymentTable();
-      });
-
-      document.getElementById("filterStatusSelect").addEventListener("change", () => {
-        renderPaymentTable();
-      });
-
-      document.getElementById("monthSelect").addEventListener("change", (ev) => {
-        selectedMonthKey = ev.target.value;
-        renderAll();
-      });
-
-      function bulkSetFilteredPaid(isPaid) {
-        if (!canEdit()) return;
-        const targets = getFilteredParticipants();
-        if (!state.payments[selectedMonthKey]) state.payments[selectedMonthKey] = {};
-        targets.forEach((p) => {
-          state.payments[selectedMonthKey][p.id] = isPaid;
-        });
-        persistState(false);
-        renderAll();
-      }
-
-      document.getElementById("btnCheckAllFiltered").addEventListener("click", () => bulkSetFilteredPaid(true));
-      document.getElementById("btnUncheckAllFiltered").addEventListener("click", () => bulkSetFilteredPaid(false));
-
-      document.getElementById("btnAddParticipant").addEventListener("click", () => {
-        if (!canEdit()) return;
-        const input = document.getElementById("newParticipantName");
-        const phoneInput = document.getElementById("newParticipantPhone");
-        const name = (input.value || "").trim();
-        const phone = (phoneInput.value || "").trim();
-        if (!name) return;
-        const nextNum = state.participants.length + 1;
-        const newId = "P" + String(nextNum).padStart(2, "0") + "_" + Date.now().toString(36).slice(-3);
-        state.participants.push({ id: newId, name: name, phone: phone });
-        MONTH_SCHEDULE.forEach((m) => {
-          if (!state.payments[m.key]) state.payments[m.key] = {};
-          state.payments[m.key][newId] = false;
-        });
-        input.value = "";
-        phoneInput.value = "";
-        persistState(false);
-        renderAll();
-      });
-
-      document.getElementById("btnUpdateFee").addEventListener("click", () => {
-        if (!canEdit()) return;
-        const val = parseInt(document.getElementById("feePerTurnInput").value, 10);
-        if (!Number.isFinite(val) || val < 1000) return;
-        state.feePerTurn = val;
-        persistState(false);
-        renderAll();
-      });
-
-      document.getElementById("btnSetWinner").addEventListener("click", () => {
-        if (!canEdit()) return;
-        const chosenId = document.getElementById("winnerSelect").value;
-        state.winners[selectedMonthKey] = chosenId || "";
-        persistState(false);
-        renderAll();
-      });
-
-      document.getElementById("btnClearWinner").addEventListener("click", () => {
-        if (!canEdit()) return;
-        state.winners[selectedMonthKey] = "";
-        persistState(false);
-        renderAll();
-      });
-
-      document.getElementById("btnSaveMeta").addEventListener("click", () => {
-        if (!canEdit()) return;
-        const t = (document.getElementById("editTitleInput").value || "").trim();
-        const s = (document.getElementById("editSubtitleInput").value || "").trim();
-        if (t) state.title = t;
-        if (s) state.subtitle = s;
-        persistState(false);
-        renderAll();
-      });
-
-      function getRtdbUrl() {
-        const cfg = state.firebase.config || {};
-        const baseUrl = String(cfg.databaseURL || "").replace(/\/+$/, "");
-        const cleanPath = String(state.firebase.path || "arisan_rt011_rw011_state").replace(/^\/+|\/+$/g, "");
-        if (!baseUrl) return "";
-        return baseUrl + "/" + (cleanPath || "state") + ".json";
-      }
-
-      document.getElementById("btnSaveFirebaseCfg").addEventListener("click", () => {
-        if (!canEdit()) return;
-        const pathVal = (document.getElementById("fbPathInput").value || "arisan_rt011_rw011_state").trim();
-        const autoPushVal = Boolean(document.getElementById("autoPushCheckbox").checked);
-        try {
-          const parsedCfg = JSON.parse(document.getElementById("firebaseConfigJson").value);
-          state.firebase.path = pathVal || "arisan_rt011_rw011_state";
-          state.firebase.autoPush = autoPushVal;
-          state.firebase.config = Object.assign({}, DEFAULT_FIREBASE_CONFIG, parsedCfg);
-          persistState(true);
-          renderSummary();
-          setBanner("Konfigurasi Firebase berhasil disimpan ke state lokal.", "ok");
-        } catch (_err) {
-          setBanner("Format JSON konfigurasi Firebase tidak valid.", "error");
+        .summary-box.box-ok .summary-label {
+            color: #166534;
         }
-      });
 
-      async function pushToFirebase(silent) {
-        const url = getRtdbUrl();
-        if (!url) {
-          if (!silent) setBanner("Database URL Firebase belum diisi.", "error");
-          return;
+        .summary-value {
+            font-size: 17px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 3px;
         }
-        try {
-          const payload = {
-            version: state.version,
-            title: state.title,
-            subtitle: state.subtitle,
-            feePerTurn: state.feePerTurn,
-            participants: state.participants,
-            payments: state.payments,
-            winners: state.winners,
-            updatedAt: new Date().toISOString()
-          };
-          const res = await fetch(url, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) {
-            throw new Error("HTTP " + res.status);
-          }
-          if (!silent) {
-            setBanner("Data berhasil di-push ke Firebase Realtime Database.", "ok");
-          }
-        } catch (err) {
-          if (!silent) {
-            setBanner("Gagal push ke Firebase: " + err.message + ". Cek Rules Realtime Database.", "error");
-          }
+
+        .summary-box.box-alert .summary-value {
+            color: #b91c1c;
         }
-      }
 
-      async function pullFromFirebase() {
-        const url = getRtdbUrl();
-        if (!url) {
-          setBanner("Database URL Firebase belum diisi.", "error");
-          return;
+        .summary-box.box-ok .summary-value {
+            color: #15803d;
         }
-        try {
-          const res = await fetch(url);
-          if (!res.ok) {
-            throw new Error("HTTP " + res.status);
-          }
-          const cloudData = await res.json();
-          if (!cloudData || typeof cloudData !== "object") {
-            setBanner("Data di node Firebase masih kosong.", "");
-            return;
-          }
-          state = normalizeState(Object.assign({}, state, cloudData));
-          persistState(true);
-          renderAll();
-          setBanner("Data berhasil ditarik dari Firebase Realtime Database.", "ok");
-        } catch (err) {
-          setBanner("Gagal menarik data dari Firebase: " + err.message, "error");
+
+        .summary-meta {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
         }
-      }
 
-      document.getElementById("btnPushFirebase").addEventListener("click", () => {
-        if (!canEdit()) return;
-        pushToFirebase(false);
-      });
+        /* Menu Akordion Tersembunyi Secara Default, Keluar Saat Diklik */
+        .accordion-menu-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
 
-      document.getElementById("btnPullFirebase").addEventListener("click", () => {
-        pullFromFirebase();
-      });
+        .accordion-group {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            overflow: hidden;
+        }
 
-      document.getElementById("btnExportJson").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "arisan_rt011_rw011_backup.json";
-        link.click();
-        URL.revokeObjectURL(link.href);
-      });
+        .accordion-trigger {
+            width: 100%;
+            padding: 9px 12px;
+            background-color: #f1f5f9;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0f172a;
+            text-align: left;
+            transition: background-color 0.15s ease;
+        }
 
-      document.getElementById("btnResetDefault").addEventListener("click", () => {
-        if (!canEdit()) return;
-        state = createDefaultState();
-        selectedMonthKey = MONTH_SCHEDULE[0].key;
-        persistState(true);
-        renderAll();
-        setBanner("Data direset ke konfigurasi awal V20 (38 peserta).", "ok");
-      });
+        .accordion-trigger:hover {
+            background-color: #e2e8f0;
+        }
 
-      function setZoom(nextZoom) {
-        zoomLevel = Math.min(1.8, Math.max(0.65, Number(nextZoom.toFixed(2))));
-        document.documentElement.style.setProperty("--table-zoom", String(zoomLevel));
-        document.getElementById("zoomLabel").textContent = Math.round(zoomLevel * 100) + "%";
-      }
+        .accordion-trigger[aria-expanded="true"] {
+            background-color: #dbeafe;
+            color: #1e3a8a;
+            border-bottom: 1px solid #bfdbfe;
+        }
 
-      document.getElementById("zoomInBtn").addEventListener("click", () => setZoom(zoomLevel + 0.1));
-      document.getElementById("zoomOutBtn").addEventListener("click", () => setZoom(zoomLevel - 0.1));
-      document.getElementById("zoomResetBtn").addEventListener("click", () => setZoom(1.0));
+        .accordion-trigger-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
 
-      ["paymentScrollWrap", "recipientScrollWrap"].forEach((wrapId) => {
-        const wrap = document.getElementById(wrapId);
-        let initialPinchDist = null;
-        let initialPinchZoom = 1.0;
+        .accordion-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 9999px;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
+            color: #334155;
+        }
 
-        wrap.addEventListener("touchstart", (ev) => {
-          if (ev.touches && ev.touches.length === 2) {
-            const dx = ev.touches[0].clientX - ev.touches[1].clientX;
-            const dy = ev.touches[0].clientY - ev.touches[1].clientY;
-            initialPinchDist = Math.hypot(dx, dy);
-            initialPinchZoom = zoomLevel;
-          }
-        }, { passive: true });
+        .accordion-arrow {
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            transition: transform 0.15s ease;
+        }
 
-        wrap.addEventListener("touchmove", (ev) => {
-          if (ev.touches && ev.touches.length === 2 && initialPinchDist) {
-            const dx = ev.touches[0].clientX - ev.touches[1].clientX;
-            const dy = ev.touches[0].clientY - ev.touches[1].clientY;
-            const dist = Math.hypot(dx, dy);
-            if (dist > 0) {
-              setZoom(initialPinchZoom * (dist / initialPinchDist));
-            }
-          }
-        }, { passive: true });
+        .accordion-trigger[aria-expanded="true"] .accordion-arrow {
+            transform: rotate(180deg);
+        }
 
-        wrap.addEventListener("touchend", () => {
-          initialPinchDist = null;
-        }, { passive: true });
-      });
+        .accordion-panel {
+            display: none;
+            padding: 10px 12px;
+            background-color: #ffffff;
+        }
 
-      renderAll();
-    })();
-  </script>
-</body>
-</html>
+        .accordion-panel.is-open {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .field-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .field-inline label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        .ctrl-input,
+        .ctrl-select {
+            height: 32px;
+            padding: 4px 9px;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            background-color: #ffffff;
+            color: #0f172a;
+            font-size: 12px;
+        }
+
+        .ctrl-input {
+            min-width: 175px;
+        }
+
+        .ui-btn {
+            height: 32px;
+            padding: 0 11px;
+            border: 1px solid #64748b;
+            border-radius: 6px;
+            background-color: #ffffff;
+            color: #0f172a;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color 0.12s ease;
+        }
+
+        .ui-btn:hover:not(:disabled):not(.is-role-locked) {
+            background-color: #e2e8f0;
+        }
+
+        .ui-btn-primary {
+            background-color: #1d4ed8;
+            border-color: #1e40af;
+            color: #ffffff;
+        }
+
+        .ui-btn-primary:hover:not(:disabled):not(.is-role-locked) {
+            background-color: #1e40af;
+        }
+
+        .ui-btn-success {
+            background-color: #15803d;
+            border-color: #166534;
+            color: #ffffff;
+        }
+
+        .ui-btn-success:hover:not(:disabled):not(.is-role-locked) {
+            background-color: #166534;
+        }
+
+        .ui-btn-danger {
+            background-color: #b91c1c;
+            border-color: #991b1b;
+            color: #ffffff;
+        }
+
+        .ui-btn-danger:hover:not(:disabled):not(.is-role-locked) {
+            background-color: #991b1b;
+        }
+
+        .ui-btn-amber {
+            background-color: #b45309;
+            border-color: #92400e;
+            color: #ffffff;
+        }
+
+        .ui-btn-amber:hover:not(:disabled):not(.is-role-locked) {
+            background-color: #92400e;
+        }
+
+        .ui-btn-pengurus {
+            background-color: #0f766e;
+            border-color: #115e59;
+            color: #ffffff;
+        }
+
+        .ui-btn-pengurus:hover {
+            background-color: #115e59;
+        }
+
+        .ui-btn-admin {
+            background-color: #0f172a;
+            border-color: #0f172a;
+            color: #ffffff;
+        }
+
+        .ui-btn-admin:hover {
+            background-color: #1e293b;
+        }
+
+        .ui-btn-sm {
+            height: 24px;
+            padding: 0 7px;
+            font-size: 11px;
+            border-radius: 5px;
+        }
+
+        .ui-btn-wa {
+            height: 24px;
+            padding: 0 7px;
+            font-size: 11px;
+            border-radius: 5px;
+            background-color: #16a34a;
+            border-color: #15803d;
+            color: #ffffff;
+        }
+
+        .ui-btn-wa:hover:not(.is-disabled):not(.is-role-locked) {
+            background-color: #15803d;
+        }
+
+        .ui-btn-wa.is-disabled,
+        .ui-btn.is-role-locked,
+        .ui-btn:disabled {
+            background-color: #e2e8f0;
+            border-color: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
+            opacity: 0.65;
+            pointer-events: none;
+        }
+
+        /* Baris notifikasi status */
+        .notice-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 10px;
+            padding: 8px 11px;
+            border-radius: 7px;
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+            font-size: 12px;
+        }
+
+        .notice-strip.is-error {
+            background-color: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .notice-strip.is-success {
+            background-color: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+
+        .notice-strip.is-warn {
+            background-color: #fffbeb;
+            border-color: #fde68a;
+            color: #92400e;
+        }
+
+        /* Kontrol Zoom Tabel & Cubit (Pinch-to-Zoom) di Layar HP */
+        .table-zoom-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding: 8px 10px;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+
+        .zoom-btn-cluster {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .zoom-level-readout {
+            display: inline-flex;
+            align-items: center;
+            height: 28px;
+            padding: 0 9px;
+            border-radius: 6px;
+            background-color: #e2e8f0;
+            color: #0f172a;
+            font-size: 11px;
+            font-weight: 700;
+            min-width: 56px;
+            justify-content: center;
+        }
+
+        .zoom-gesture-hint {
+            font-size: 11px;
+            color: #475569;
+        }
+
+        /* Area Tabel Utama & Penerima di bawahnya */
+        .tables-flow-wrapper {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+        }
+
+        /* overflow-y: visible agar scroll halaman tidak terkunci */
+        .table-scroll-box {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow-x: auto;
+            overflow-y: visible;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            position: relative;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x pan-y;
+        }
+
+        .zoomable-table-canvas {
+            display: block;
+            transform-origin: top left;
+            transition: transform 0.06s ease-out;
+            will-change: transform;
+        }
+
+        table.arisan-main-table {
+            display: table;
+            width: 100%;
+            min-width: 980px;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        table.arisan-main-table th,
+        table.arisan-main-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 8px;
+            vertical-align: middle;
+        }
+
+        table.arisan-main-table thead th {
+            background-color: #1e293b;
+            color: #ffffff;
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        table.arisan-main-table thead th.col-left {
+            text-align: left;
+        }
+
+        table.arisan-main-table thead th.col-right {
+            text-align: right;
+        }
+
+        .mtg-header-cell {
+            min-width: 112px;
+        }
+
+        .mtg-title-line {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .mtg-date-line {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 3px;
+        }
+
+        .date-pill-btn {
+            cursor: pointer;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background-color: #334155;
+            color: #fde68a;
+            font-size: 11px;
+            font-weight: 700;
+            border: none;
+        }
+
+        .date-pill-btn:hover:not(.is-role-locked) {
+            background-color: #475569;
+            outline: 1px dashed #fde68a;
+        }
+
+        .date-pill-btn.is-role-locked {
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
+
+        .mtg-mini-btns {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            margin-top: 4px;
+        }
+
+        .mtg-mini-btn {
+            border: 1px solid #94a3b8;
+            background-color: #334155;
+            color: #ffffff;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1.2;
+            padding: 2px 5px;
+            cursor: pointer;
+        }
+
+        .mtg-mini-btn.btn-check-all:hover:not(:disabled):not(.is-role-locked) {
+            background-color: #15803d;
+            border-color: #4ade80;
+        }
+
+        .mtg-mini-btn.btn-uncheck-all:hover:not(:disabled):not(.is-role-locked) {
+            background-color: #b91c1c;
+            border-color: #f87171;
+        }
+
+        .mtg-mini-btn.btn-del-col:hover:not(:disabled):not(.is-role-locked) {
+            background-color: #b45309;
+            border-color: #fbbf24;
+        }
+
+        .mtg-mini-btn:disabled,
+        .mtg-mini-btn.is-role-locked {
+            opacity: 0.45;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .inline-edit-input {
+            width: 100%;
+            min-width: 95px;
+            height: 24px;
+            padding: 2px 6px;
+            border: 1px solid #2563eb;
+            border-radius: 4px;
+            background-color: #ffffff;
+            color: #0f172a;
+            font-size: 12px;
+        }
+
+        .inline-date-edit-input {
+            width: 96px;
+            height: 22px;
+            padding: 1px 5px;
+            border: 1px solid #38bdf8;
+            border-radius: 4px;
+            background-color: #ffffff;
+            color: #0f172a;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .editable-text-span {
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .editable-text-span:hover:not(.is-role-locked) {
+            background-color: #dbeafe;
+            outline: 1px dashed #2563eb;
+        }
+
+        .editable-text-span.is-role-locked {
+            cursor: default;
+        }
+
+        table.arisan-main-table tbody tr {
+            background-color: #ffffff;
+        }
+
+        table.arisan-main-table tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        table.arisan-main-table tbody tr.row-arrears {
+            background-color: #fff5f5;
+        }
+
+        table.arisan-main-table tbody tr:hover {
+            background-color: #eef2ff;
+        }
+
+        /* Highlight hijau bila cocok penerima arisan */
+        table.arisan-main-table tbody td.cell-winner-green,
+        table.arisan-main-table tbody tr.row-winner-green td {
+            background-color: #dcfce7;
+        }
+
+        table.arisan-main-table tbody td.cell-winner-exact {
+            background-color: #bbf7d0;
+            border-color: #16a34a;
+            box-shadow: inset 0 0 0 1px #15803d;
+        }
+
+        .winner-badge-green {
+            display: inline-block;
+            margin-left: 5px;
+            padding: 1px 6px;
+            border-radius: 9999px;
+            background-color: #15803d;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            vertical-align: middle;
+        }
+
+        .winner-cell-tag {
+            display: block;
+            margin-top: 2px;
+            padding: 1px 4px;
+            border-radius: 4px;
+            background-color: #15803d;
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .pay-checkbox {
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+            accent-color: #15803d;
+            vertical-align: middle;
+        }
+
+        .pay-checkbox:
