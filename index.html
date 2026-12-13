@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -1016,7 +1017,7 @@
         }
 
         .form-group textarea {
-            min-height: 104px;
+            min-height: 110px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 11px;
             line-height: 1.45;
@@ -1115,7 +1116,7 @@
                 <div class="header-status-group" id="roleAuthActionBar">
                     <span class="status-chip chip-readonly" id="roleSessionBadge">Publik / Lihat Saja</span>
                     <span class="status-chip chip-storage" id="storageMigrationBadge">V20 Aktif</span>
-                    <span class="status-chip chip-storage" id="firebaseSyncStatusBadge">Cloud: Lokal / Off</span>
+                    <span class="status-chip chip-storage" id="firebaseSyncStatusBadge">RTDB Siap: arisan-rt011-rw011</span>
                     <span class="status-chip chip-tunggakan" id="headerOverallStatusBadge">BELUM LUNAS</span>
                     <button type="button" class="ui-btn ui-btn-pengurus" id="openPengurusLoginBtn">Login Pengurus Arisan</button>
                     <button type="button" class="ui-btn ui-btn-admin" id="openAdminLoginBtn">Login Admin</button>
@@ -1359,7 +1360,7 @@
             <form id="firebaseConfigForm">
                 <div class="modal-body">
                     <p class="text-xs text-slate-600 mt-0 mb-2">
-                        File ini adalah <strong>1 file HTML statis tunggal</strong> sehingga bisa langsung di-upload ke repository <strong>GitHub</strong> dan diaktifkan di <strong>GitHub Pages</strong> tanpa proses build. Jika Firebase belum diisi, aplikasi tetap berjalan lancar menggunakan <code>localStorage</code> &amp; memori.
+                        File ini adalah <strong>1 file HTML statis tunggal</strong> (<code>index.html</code> / <code>arisan_rt011_rw011.html</code>) sehingga bisa langsung di-upload ke repository <strong>GitHub</strong> dan diaktifkan di <strong>GitHub Pages</strong> tanpa proses build. Template awal sudah disiapkan untuk project <code>arisan-rt011-rw011</code> (lengkapi <code>apiKey</code> &amp; <code>appId</code> dari Firebase Console Web App).
                     </p>
 
                     <div class="cred-grid-2">
@@ -1388,7 +1389,7 @@
 
                     <div class="form-group">
                         <label for="fbConfigJsonInput">Tempel Firebase Config (JSON atau objek firebaseConfig)</label>
-                        <textarea id="fbConfigJsonInput" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"https://...firebaseio.com","projectId":"..."}'></textarea>
+                        <textarea id="fbConfigJsonInput" placeholder='{"apiKey":"ISI_API_KEY_ANDA","authDomain":"arisan-rt011-rw011.firebaseapp.com","databaseURL":"https://arisan-rt011-rw011-default-rtdb.firebaseio.com","projectId":"arisan-rt011-rw011","storageBucket":"arisan-rt011-rw011.firebasestorage.app","messagingSenderId":"","appId":"ISI_APP_ID_ANDA"}'></textarea>
                     </div>
 
                     <div class="inline-flex items-center gap-2 mb-2">
@@ -1399,7 +1400,7 @@
                     </div>
 
                     <div class="modal-info-box" id="fbModalStatusBox">
-                        Status saat ini: Belum terhubung ke Firebase. Data tersimpan lokal di browser.
+                        Target RTDB siap: https://arisan-rt011-rw011-default-rtdb.firebaseio.com (projectId: arisan-rt011-rw011).
                     </div>
                 </div>
                 <div class="modal-foot">
@@ -1574,6 +1575,9 @@
             var ADMIN_PASS = "adminadminrt011";
             var DEFAULT_PENGURUS_USER = "pengurusrt011";
             var DEFAULT_PENGURUS_PASS = "pengurusrt011";
+
+            var DEFAULT_RTDB_URL = "https://arisan-rt011-rw011-default-rtdb.firebaseio.com";
+            var DEFAULT_PROJECT_ID = "arisan-rt011-rw011";
 
             var LEGACY_KEYS = [
                 "ARISAN_RT011_RW011_STATE_V19",
@@ -1815,7 +1819,7 @@
 
             var inMemoryState = createDefaultState();
             var migrationStatusLabel = "V20 Baru";
-            var firebaseSyncLabel = "Cloud: Lokal / Off";
+            var firebaseSyncLabel = "RTDB Siap: " + DEFAULT_PROJECT_ID;
             var fbAppInstance = null;
             var fbAppSignature = "";
 
@@ -1824,26 +1828,35 @@
                     serviceMode: "rtdb",
                     path: "arisan_rt011_rw011/state_v20",
                     autoSync: false,
-                    config: null
+                    config: {
+                        projectId: DEFAULT_PROJECT_ID,
+                        databaseURL: DEFAULT_RTDB_URL,
+                        authDomain: DEFAULT_PROJECT_ID + ".firebaseapp.com",
+                        storageBucket: DEFAULT_PROJECT_ID + ".firebasestorage.app"
+                    }
                 };
             }
 
             function loadFirebaseSettings() {
+                var def = getDefaultFirebaseSettings();
                 try {
-                    if (!window.localStorage) return getDefaultFirebaseSettings();
+                    if (!window.localStorage) return def;
                     var raw = window.localStorage.getItem(FIREBASE_CFG_KEY);
-                    if (!raw) return getDefaultFirebaseSettings();
+                    if (!raw) return def;
                     var parsed = JSON.parse(raw);
+                    var mergedCfg = parsed && parsed.config && typeof parsed.config === "object"
+                        ? Object.assign({}, def.config, parsed.config)
+                        : def.config;
                     return {
                         serviceMode: parsed && parsed.serviceMode === "firestore" ? "firestore" : "rtdb",
                         path: parsed && typeof parsed.path === "string" && parsed.path.trim()
                             ? parsed.path.trim()
-                            : "arisan_rt011_rw011/state_v20",
+                            : def.path,
                         autoSync: Boolean(parsed && parsed.autoSync),
-                        config: parsed && parsed.config && typeof parsed.config === "object" ? parsed.config : null
+                        config: mergedCfg
                     };
                 } catch (err) {
-                    return getDefaultFirebaseSettings();
+                    return def;
                 }
             }
 
@@ -1891,7 +1904,7 @@
 
             function ensureFirebaseApp(settings) {
                 var cfg = settings && settings.config;
-                if (!cfg || typeof cfg !== "object" || !cfg.apiKey) {
+                if (!cfg || typeof cfg !== "object" || (!cfg.apiKey && !cfg.databaseURL && !cfg.projectId)) {
                     throw new Error("Konfigurasi Firebase belum diisi.");
                 }
                 if (!window.firebase) {
@@ -2029,7 +2042,9 @@
                             return true;
                         });
                     } else {
-                        var db = appObj.database();
+                        var db = firebaseSettings.config && firebaseSettings.config.databaseURL
+                            ? appObj.database(firebaseSettings.config.databaseURL)
+                            : appObj.database();
                         var cleanPath = String(firebaseSettings.path || "arisan_rt011_rw011/state_v20").replace(/^\/+|\/+$/g, "");
                         return db.ref(cleanPath).set(payload).then(function () {
                             firebaseSyncLabel = "RTDB Sync OK";
@@ -2085,7 +2100,9 @@
                             return norm;
                         });
                     } else {
-                        var db = appObj.database();
+                        var db = firebaseSettings.config && firebaseSettings.config.databaseURL
+                            ? appObj.database(firebaseSettings.config.databaseURL)
+                            : appObj.database();
                         var cleanPath = String(firebaseSettings.path || "arisan_rt011_rw011/state_v20").replace(/^\/+|\/+$/g, "");
                         return db.ref(cleanPath).once("value").then(function (snap) {
                             if (!snap.exists()) {
@@ -2473,31 +2490,4 @@
                 sel.innerHTML = "";
                 firstUnused = "";
                 for (i = 0; i < MONTH_OPTIONS.length; i++) {
-                    opt = document.createElement("option");
-                    opt.value = MONTH_OPTIONS[i].ym;
-                    opt.textContent = MONTH_OPTIONS[i].label + (usedDates[MONTH_OPTIONS[i].displayDate] ? " [Terpakai]" : "");
-                    sel.appendChild(opt);
-                    if (!firstUnused && !usedDates[MONTH_OPTIONS[i].displayDate]) {
-                        firstUnused = MONTH_OPTIONS[i].ym;
-                    }
-                }
-
-                if (prev && MONTH_OPTIONS.some(function (m) { return m.ym === prev; })) {
-                    sel.value = prev;
-                } else if (firstUnused) {
-                    sel.value = firstUnused;
-                }
-            }
-
-            function renderHeaderAndSummary(filteredRows, globalSum) {
-                var titleEl = document.querySelector(".header-title");
-                var subtitleEl = document.querySelector(".header-subtitle");
-                if (titleEl) {
-                    titleEl.textContent = appState.title || DEFAULT_TITLE;
-                    document.title = appState.title || DEFAULT_TITLE;
-                }
-                if (subtitleEl) {
-                    subtitleEl.textContent = appState.subtitle || DEFAULT_SUBTITLE;
-                }
-
-                var badgeEl = 
+     
