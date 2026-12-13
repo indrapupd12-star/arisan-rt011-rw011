@@ -18,8 +18,6 @@
       --success-bg: #dcfce7;
       --success-border: #16a34a;
       --success-text: #14532d;
-      --warn-bg: #fef9c3;
-      --warn-text: #854d0e;
       --table-zoom: 1;
     }
 
@@ -317,7 +315,6 @@
       border-color: #bbf7d0;
     }
 
-    /* Login Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -398,12 +395,11 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Header & Login Controls -->
     <div class="header-card">
       <div class="top-bar">
         <div class="title-group">
           <h1 id="appTitle">ARISAN RT 011 RW 011</h1>
-          <p id="appSubtitle">Kelurahan Kalideres • Rekap Iuran, Jadwal &amp; Penerima Arisan</p>
+          <p id="appSubtitle">Bulak Teko, Kalideres • Rekap Pembayaran &amp; Penerima Arisan</p>
         </div>
         <div class="auth-bar">
           <span id="roleBadge" class="role-badge">Mode: Publik (Lihat Saja)</span>
@@ -417,7 +413,6 @@
       Mode Publik aktif. Klik <strong>Login Admin / Pengurus</strong> untuk mengisi User &amp; Password dan membuka hak edit penuh.
     </div>
 
-    <!-- 4 Summary Cards -->
     <div class="summary-grid">
       <div class="summary-card">
         <div class="label">Total Peserta Aktif</div>
@@ -427,7 +422,7 @@
       <div class="summary-card">
         <div class="label">Total yang menunggak pembayaran</div>
         <div class="value" id="statArrearsAmount">Rp 0</div>
-        <div class="sub" id="statArrearsCount">0 item belum lunas</div>
+        <div class="sub" id="statArrearsCount">0 iuran belum lunas</div>
       </div>
       <div class="summary-card">
         <div class="label">Jadwal Bulan Terpilih</div>
@@ -436,12 +431,11 @@
       </div>
       <div class="summary-card">
         <div class="label">Status Sinkronisasi</div>
-        <div class="value" id="statSyncMode">Lokal</div>
-        <div class="sub" id="statSyncDetail">Key: ARISAN_RT011_RW011_STATE_V20</div>
+        <div class="value" id="statSyncMode">Publik</div>
+        <div class="sub" id="statSyncDetail">DB: arisan-rt011-rw011</div>
       </div>
     </div>
 
-    <!-- Accordion Menu 1: Pencarian, Filter & Bulan -->
     <div class="panel-card">
       <button type="button" class="accordion-header" data-target="menu1Body" aria-expanded="false">
         <span>1. Pencarian, Filter &amp; Jadwal Bulan (s.d. Des 2032)</span>
@@ -463,7 +457,6 @@
       </div>
     </div>
 
-    <!-- Accordion Menu 2: Peserta, Iuran & Penerima Arisan -->
     <div class="panel-card">
       <button type="button" class="accordion-header" data-target="menu2Body" aria-expanded="false">
         <span>2. Kelola Peserta, Iuran &amp; Penerima Arisan</span>
@@ -472,6 +465,7 @@
       <div id="menu2Body" class="accordion-body" hidden>
         <div class="menu-row">
           <input type="text" id="newParticipantName" placeholder="Nama peserta baru..." class="edit-only" disabled />
+          <input type="text" id="newParticipantPhone" placeholder="No Tlp (opsional)" class="edit-only" disabled />
           <button type="button" id="btnAddParticipant" class="btn-primary edit-only" disabled>Tambah Peserta</button>
           <input type="number" id="feePerTurnInput" min="1000" step="1000" placeholder="Nominal iuran" class="edit-only" disabled />
           <button type="button" id="btnUpdateFee" class="edit-only" disabled>Simpan Iuran</button>
@@ -485,7 +479,6 @@
       </div>
     </div>
 
-    <!-- Accordion Menu 3: Judul, Firebase Realtime DB, Ekspor & Reset -->
     <div class="panel-card">
       <button type="button" class="accordion-header" data-target="menu3Body" aria-expanded="false">
         <span>3. Judul / Info, Firebase Realtime DB, Ekspor &amp; Reset</span>
@@ -517,7 +510,6 @@
       </div>
     </div>
 
-    <!-- Main Payment Table -->
     <div class="table-card">
       <div class="zoom-toolbar">
         <strong>Tabel Pembayaran &amp; Jadwal Arisan</strong>
@@ -539,7 +531,6 @@
       </div>
     </div>
 
-    <!-- Dedicated Recipient Section Below Payment Table -->
     <div class="table-card" id="recipientBelowSection">
       <div class="zoom-toolbar">
         <strong>Penerima Arisan (Cocok)</strong>
@@ -564,7 +555,6 @@
     </div>
   </div>
 
-  <!-- Modal Form Login User & Password -->
   <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
     <div class="modal-box">
       <h2 id="loginModalTitle">Login Admin / Pengurus Arisan</h2>
@@ -628,14 +618,44 @@
       };
 
       const DEFAULT_PARTICIPANTS = [
-        "Kamid HN", "Andi M", "Indra Permana", "Tukimin", "Muhammad Nur Hikmah",
-        "Mardinih", "Amin Ramadhan", "Abid Rochim", "Herlan", "Sigit",
-        "Fathurozi", "Revi", "Muhammad Isa Anshori", "Leo Cristop", "Suryaman",
-        "Sabiden Sinambela", "Haerun bin Dari", "Hajis Krisdianto", "Sari Mulyo", "Iwan Sudarsono",
-        "Syahrizal", "Fadil", "Dede", "Karseno", "Sisca Novita",
-        "Irma Hadiani", "Nur Legianti", "Euis Ratnasari", "Surati", "Wendi",
-        "Septian", "Nopriandi", "Purnomo", "Suprianto", "Ilham Nur",
-        "Geri", "Msis", "Lewa"
+        { name: "KARSONO", phone: "081284189259" },
+        { name: "AGUS SETIAWAN", phone: "08120129436" },
+        { name: "ALDI SERVICE (SABIDEN )", phone: "085840015262" },
+        { name: "AZIS KRISDIYANTO", phone: "081248571617" },
+        { name: "ANGGA TRIYONO ( KEKE )", phone: "085772341868" },
+        { name: "ADE ABIDIN", phone: "087825017081" },
+        { name: "ANWAR WIDODO ( IYAL )", phone: "82113856394" },
+        { name: "ROHIDIN ( AFDHAL )", phone: "087825017081" },
+        { name: "SURYAMAN", phone: "081387901028" },
+        { name: "IWAN SUDARSONO", phone: "083141025934" },
+        { name: "LEO TRITOP ( RANI )", phone: "" },
+        { name: "SINAMBELA", phone: "085840015262" },
+        { name: "WARTONO", phone: "081281385774" },
+        { name: "RUSLAN AKBP", phone: "08179999939" },
+        { name: "FATHUR ROZY", phone: "085777818323" },
+        { name: "MASKURI", phone: "082124112761" },
+        { name: "MUFRONI", phone: "08164666687" },
+        { name: "SAMAN ( SINTA )", phone: "081288991919" },
+        { name: "YOHANES", phone: "083876555545" },
+        { name: "PANE ( SAHALA )", phone: "" },
+        { name: "NURHADI", phone: "" },
+        { name: "NURHAMZAH ( KOJEN 2 )", phone: "085773413550" },
+        { name: "LARIDWAN", phone: "085215329493" },
+        { name: "TOGA BUTAR BUTAR", phone: "" },
+        { name: "KAMID", phone: "085891719208" },
+        { name: "TUKIMIN", phone: "" },
+        { name: "KOJEN", phone: "085773413550" },
+        { name: "SARIMULYO", phone: "08128637382" },
+        { name: "SURATMAN", phone: "081319008650" },
+        { name: "SLAMET", phone: "085691722436" },
+        { name: "TARYAN", phone: "" },
+        { name: "ERIF ISKANDAR", phone: "085772341868" },
+        { name: "NURSAUDI", phone: "08111637894" },
+        { name: "ABDUL BASITH", phone: "08999975763" },
+        { name: "RUSMAN", phone: "" },
+        { name: "SIGIT DARYONO", phone: "081293146797" },
+        { name: "INDRA", phone: "08118692947" },
+        { name: "SUPARMIN", phone: "081388701110" }
       ];
 
       function generateMonthsUpToDec2032(startYear, startMonthIndex) {
@@ -661,12 +681,13 @@
         return list;
       }
 
-      const MONTH_SCHEDULE = generateMonthsUpToDec2032(2026, 6); // Mulai Jul 2026 s.d. Des 2032
+      const MONTH_SCHEDULE = generateMonthsUpToDec2032(2026, 6);
 
       function createDefaultState() {
-        const participants = DEFAULT_PARTICIPANTS.map((name, idx) => ({
+        const participants = DEFAULT_PARTICIPANTS.map((item, idx) => ({
           id: "P" + String(idx + 1).padStart(2, "0"),
-          name: name
+          name: item.name,
+          phone: item.phone || ""
         }));
         const payments = {};
         const winners = {};
@@ -720,11 +741,12 @@
         if (Array.isArray(raw.participants) && raw.participants.length > 0) {
           base.participants = raw.participants.map((item, i) => {
             if (typeof item === "string") {
-              return { id: "P" + String(i + 1).padStart(2, "0"), name: item };
+              return { id: "P" + String(i + 1).padStart(2, "0"), name: item, phone: "" };
             }
             return {
               id: (item && item.id) ? String(item.id) : "P" + String(i + 1).padStart(2, "0"),
-              name: (item && item.name) ? String(item.name) : "Peserta " + (i + 1)
+              name: (item && item.name) ? String(item.name) : "Peserta " + (i + 1),
+              phone: (item && item.phone) ? String(item.phone) : ""
             };
           });
         }
@@ -803,7 +825,7 @@
 
       let state = loadState();
       let selectedMonthKey = MONTH_SCHEDULE[0].key;
-      let currentRole = null; // null | "admin" | "pengurus"
+      let currentRole = null;
       let zoomLevel = 1.0;
 
       try {
@@ -876,7 +898,7 @@
         const winnerId = state.winners[selectedMonthKey] || "";
 
         return state.participants.filter((p) => {
-          const matchesName = !q || p.name.toLowerCase().includes(q);
+          const matchesName = !q || p.name.toLowerCase().includes(q) || (p.phone && p.phone.toLowerCase().includes(q));
           if (!matchesName) return false;
           const isPaid = Boolean(monthPay[p.id]);
           const isWinner = p.id === winnerId;
@@ -955,6 +977,7 @@
           <tr>
             <th class="col-center">No</th>
             <th>Nama Peserta</th>
+            <th>No Tlp</th>
             <th class="col-center">Lunas (${monthObj.label})</th>
             <th class="col-right">Iuran (${monthObj.label})</th>
             <th class="col-center">Total Bulan Lunas</th>
@@ -964,7 +987,7 @@
 
         tbody.innerHTML = "";
         if (filtered.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="col-center">Tidak ada peserta yang cocok dengan filter.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" class="col-center">Tidak ada peserta yang cocok dengan filter.</td></tr>`;
           return;
         }
 
@@ -990,6 +1013,7 @@
           tr.innerHTML = `
             <td class="col-center">${index + 1}</td>
             <td>${escapeHtml(p.name)}</td>
+            <td>${escapeHtml(p.phone || "-")}</td>
             <td class="col-center">
               <input type="checkbox" class="payment-checkbox" data-pid="${escapeHtml(p.id)}" ${isPaid ? "checked" : ""} ${canEdit() ? "" : "disabled"} />
             </td>
@@ -1070,7 +1094,6 @@
           .replace(/"/g, "&quot;");
       }
 
-      // Accordion toggles (hidden by default until clicked)
       document.querySelectorAll(".accordion-header").forEach((btn) => {
         btn.addEventListener("click", () => {
           const targetId = btn.getAttribute("data-target");
@@ -1089,7 +1112,6 @@
         });
       });
 
-      // Login Modal handling
       const loginModal = document.getElementById("loginModal");
       const openLoginBtn = document.getElementById("openLoginBtn");
       const cancelLoginBtn = document.getElementById("cancelLoginBtn");
@@ -1169,7 +1191,6 @@
         setBanner("Anda telah logout. Kembali ke <strong>Mode Publik (Lihat Saja)</strong>.", "");
       });
 
-      // Filter & Schedule events
       document.getElementById("searchInput").addEventListener("input", () => {
         renderPaymentTable();
       });
@@ -1197,20 +1218,22 @@
       document.getElementById("btnCheckAllFiltered").addEventListener("click", () => bulkSetFilteredPaid(true));
       document.getElementById("btnUncheckAllFiltered").addEventListener("click", () => bulkSetFilteredPaid(false));
 
-      // Participant, Fee & Winner controls
       document.getElementById("btnAddParticipant").addEventListener("click", () => {
         if (!canEdit()) return;
         const input = document.getElementById("newParticipantName");
+        const phoneInput = document.getElementById("newParticipantPhone");
         const name = (input.value || "").trim();
+        const phone = (phoneInput.value || "").trim();
         if (!name) return;
         const nextNum = state.participants.length + 1;
         const newId = "P" + String(nextNum).padStart(2, "0") + "_" + Date.now().toString(36).slice(-3);
-        state.participants.push({ id: newId, name: name });
+        state.participants.push({ id: newId, name: name, phone: phone });
         MONTH_SCHEDULE.forEach((m) => {
           if (!state.payments[m.key]) state.payments[m.key] = {};
           state.payments[m.key][newId] = false;
         });
         input.value = "";
+        phoneInput.value = "";
         persistState(false);
         renderAll();
       });
@@ -1239,7 +1262,6 @@
         renderAll();
       });
 
-      // Metadata, Firebase & Export/Reset
       document.getElementById("btnSaveMeta").addEventListener("click", () => {
         if (!canEdit()) return;
         const t = (document.getElementById("editTitleInput").value || "").trim();
@@ -1359,10 +1381,9 @@
         selectedMonthKey = MONTH_SCHEDULE[0].key;
         persistState(true);
         renderAll();
-        setBanner("Data direset ke konfigurasi awal 38 peserta.", "ok");
+        setBanner("Data direset ke konfigurasi awal 38 peserta dari list.", "ok");
       });
 
-      // Zoom controls + two-finger pinch zoom on mobile
       function setZoom(nextZoom) {
         zoomLevel = Math.min(1.8, Math.max(0.65, Number(nextZoom.toFixed(2))));
         document.documentElement.style.setProperty("--table-zoom", String(zoomLevel));
