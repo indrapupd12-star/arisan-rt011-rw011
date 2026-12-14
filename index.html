@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Firebase SDK (Compat CDN) agar bisa langsung di-host di GitHub Pages / Firebase Hosting statis -->
+    <!-- Firebase SDK (Compat CDN) agar bisa langsung di-host di GitHub Pages / Firebase Hosting tanpa build step -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -582,13 +582,13 @@
 
         .date-pill-btn {
             cursor: pointer;
-            padding: 2px 6px;
+            padding: 1px 5px;
             border-radius: 4px;
             background-color: #334155;
             color: #fde68a;
             font-size: 11px;
             font-weight: 700;
-            border: 1px solid #64748b;
+            border: none;
         }
 
         .date-pill-btn:hover:not(.is-role-locked) {
@@ -645,10 +645,10 @@
 
         .inline-edit-input {
             width: 100%;
-            min-width: 110px;
-            height: 26px;
+            min-width: 95px;
+            height: 24px;
             padding: 2px 6px;
-            border: 2px solid #2563eb;
+            border: 1px solid #2563eb;
             border-radius: 4px;
             background-color: #ffffff;
             color: #0f172a;
@@ -656,10 +656,10 @@
         }
 
         .inline-date-edit-input {
-            width: 102px;
-            height: 24px;
+            width: 96px;
+            height: 22px;
             padding: 1px 5px;
-            border: 2px solid #38bdf8;
+            border: 1px solid #38bdf8;
             border-radius: 4px;
             background-color: #ffffff;
             color: #0f172a;
@@ -670,15 +670,14 @@
 
         .editable-text-span {
             cursor: pointer;
-            padding: 2px 5px;
+            padding: 2px 4px;
             border-radius: 4px;
             display: inline-block;
-            border: 1px dashed transparent;
         }
 
         .editable-text-span:hover:not(.is-role-locked) {
             background-color: #dbeafe;
-            border-color: #2563eb;
+            outline: 1px dashed #2563eb;
         }
 
         .editable-text-span.is-role-locked {
@@ -1104,7 +1103,7 @@
                 <div class="header-status-group" id="roleAuthActionBar">
                     <span class="status-chip chip-readonly" id="roleSessionBadge">Publik / Lihat Saja</span>
                     <span class="status-chip chip-storage" id="storageMigrationBadge">V20 Aktif</span>
-                    <span class="status-chip chip-storage" id="firebaseSyncStatusBadge">RTDB Siap: arisan-rt011-rw011</span>
+                    <span class="status-chip chip-storage" id="firebaseSyncStatusBadge">Cloud Siap: arisan-rt011-rw011</span>
                     <span class="status-chip chip-tunggakan" id="headerOverallStatusBadge">BELUM LUNAS</span>
                     <button type="button" class="ui-btn ui-btn-pengurus" id="openPengurusLoginBtn">Login Pengurus Arisan</button>
                     <button type="button" class="ui-btn ui-btn-admin" id="openAdminLoginBtn">Login Admin</button>
@@ -1220,13 +1219,13 @@
                         aria-controls="panelEksporReset">
                         <span class="accordion-trigger-left">
                             <span>Menu 3: Firebase Cloud, Akses, Ekspor &amp; Reset</span>
-                            <span class="accordion-badge">Firebase RTDB/Firestore, Tarik Data, Kredensial Pengurus, CSV, JSON, PDF &amp; Reset</span>
+                            <span class="accordion-badge">Firestore/RTDB Auto-Load, Kredensial Pengurus, CSV, JSON, PDF &amp; Reset</span>
                         </span>
                         <span class="accordion-arrow">&#9660;</span>
                     </button>
                     <div class="accordion-panel" id="panelEksporReset" role="region" aria-labelledby="toggleMenuEksporReset" hidden>
                         <button type="button" class="ui-btn ui-btn-primary" id="openFirebaseModalBtn">Pengaturan Firebase &amp; Akses</button>
-                        <button type="button" class="ui-btn ui-btn-primary data-editor-write" id="pullFirebaseBtn">Tarik Data Cloud</button>
+                        <button type="button" class="ui-btn data-editor-write" id="pullFirebaseBtn">Tarik Data Cloud</button>
                         <button type="button" class="ui-btn ui-btn-success data-editor-write" id="pushFirebaseBtn">Simpan / Push Firebase</button>
                         <button type="button" class="ui-btn ui-btn-success data-editor-write" id="exportCsvBtn">Download CSV</button>
                         <button type="button" class="ui-btn ui-btn-primary data-editor-write" id="exportJsonBtn">Download JSON</button>
@@ -1340,7 +1339,7 @@
             <form id="firebaseConfigForm">
                 <div class="modal-body">
                     <p class="text-xs text-slate-600 mt-0 mb-2">
-                        File HTML statis tunggal siap di-upload ke <strong>GitHub Pages</strong> atau <strong>Firebase Hosting</strong>. Lengkapi <code>apiKey</code> &amp; <code>appId</code> dari Firebase Console Web App untuk project <code>arisan-rt011-rw011</code>.
+                        Konfigurasi project <code>arisan-rt011-rw011</code> sudah tertanam otomatis dan aplikasi akan langsung menarik data terbaru setiap kali halaman dibuka atau di-refresh.
                     </p>
 
                     <div class="cred-grid-2">
@@ -1357,8 +1356,8 @@
                     <div class="form-group">
                         <label for="fbServiceModeSelect">Layanan Firebase</label>
                         <select id="fbServiceModeSelect">
-                            <option value="rtdb">Realtime Database (RTDB)</option>
                             <option value="firestore">Cloud Firestore</option>
+                            <option value="rtdb">Realtime Database (RTDB)</option>
                         </select>
                     </div>
 
@@ -1368,8 +1367,8 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="fbConfigJsonInput">Tempel Firebase Config (JSON atau objek firebaseConfig)</label>
-                        <textarea id="fbConfigJsonInput" placeholder='{"apiKey":"ISI_API_KEY_ANDA","authDomain":"arisan-rt011-rw011.firebaseapp.com","databaseURL":"https://arisan-rt011-rw011-default-rtdb.firebaseio.com","projectId":"arisan-rt011-rw011","storageBucket":"arisan-rt011-rw011.firebasestorage.app","messagingSenderId":"","appId":"ISI_APP_ID_ANDA"}'></textarea>
+                        <label for="fbConfigJsonInput">Firebase Config (JSON)</label>
+                        <textarea id="fbConfigJsonInput"></textarea>
                     </div>
 
                     <div class="inline-flex items-center gap-2 mb-2">
@@ -1380,11 +1379,11 @@
                     </div>
 
                     <div class="modal-info-box" id="fbModalStatusBox">
-                        Target RTDB siap: https://arisan-rt011-rw011-default-rtdb.firebaseio.com (projectId: arisan-rt011-rw011).
+                        Cloud siap: arisan-rt011-rw011 (Auto-Pull aktif saat buka/refresh halaman).
                     </div>
                 </div>
                 <div class="modal-foot">
-                    <button type="button" class="ui-btn ui-btn-danger" id="fbClearConfigBtn">Hapus Config</button>
+                    <button type="button" class="ui-btn ui-btn-danger" id="fbClearConfigBtn">Reset Config Bawaan</button>
                     <button type="button" class="ui-btn" id="fbTestConnectBtn">Tes Koneksi</button>
                     <button type="button" class="ui-btn" data-close-modal="firebaseConfigModal">Tutup</button>
                     <button type="submit" class="ui-btn ui-btn-primary">Simpan Konfigurasi</button>
@@ -1546,6 +1545,7 @@
 
     <input type="file" id="importJsonFileInput" accept=".json,application/json" style="display: none;">
 
+    <!-- Modal Riwayat Perubahan & Pemeriksaan Konsistensi Data -->
     <div class="modal-backdrop" id="auditHealthModal" role="dialog" aria-modal="true" aria-labelledby="auditHealthModalTitle">
         <div class="modal-dialog">
             <div class="modal-head">
@@ -1585,8 +1585,19 @@
             var DEFAULT_PENGURUS_USER = "pengurusrt011";
             var DEFAULT_PENGURUS_PASS = "pengurusrt011";
 
-            var DEFAULT_RTDB_URL = "https://arisan-rt011-rw011-default-rtdb.firebaseio.com";
-            var DEFAULT_PROJECT_ID = "arisan-rt011-rw011";
+            var EMBEDDED_FIREBASE_CONFIG = {
+                apiKey: "AIzaSyB8kXse6pPjWEC0e97SEQjWCDSuY6MzbdM",
+                authDomain: "arisan-rt011-rw011.firebaseapp.com",
+                databaseURL: "https://arisan-rt011-rw011-default-rtdb.asia-southeast1.firebasedatabase.app",
+                projectId: "arisan-rt011-rw011",
+                storageBucket: "arisan-rt011-rw011.firebasestorage.app",
+                messagingSenderId: "923166404947",
+                appId: "1:923166404947:web:8f06931c81d2a5a08b71a6",
+                measurementId: "G-M4VTKJDD7P"
+            };
+
+            var DEFAULT_RTDB_URL = EMBEDDED_FIREBASE_CONFIG.databaseURL;
+            var DEFAULT_PROJECT_ID = EMBEDDED_FIREBASE_CONFIG.projectId;
 
             var LEGACY_KEYS = [
                 "ARISAN_RT011_RW011_STATE_V19",
@@ -1665,14 +1676,8 @@
             ];
 
             function buildMonthRange2024To2032() {
-                var idMonths = [
-                    "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-                    "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
-                ];
-                var fullMonths = [
-                    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-                    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-                ];
+                var idMonths = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+                var fullMonths = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
                 var items = [];
                 var year, mIdx, startMonth, mmStr, ymValue, yyStr, displayDate;
 
@@ -1695,41 +1700,16 @@
 
             var MONTH_OPTIONS = buildMonthRange2024To2032();
 
-            // Helper untuk menormalkan Array atau Object berindeks dari Firebase RTDB
-            function toList(val) {
-                if (Array.isArray(val)) return val;
-                if (val && typeof val === "object") {
-                    return Object.keys(val)
-                        .sort(function (a, b) {
-                            var na = Number(a);
-                            var nb = Number(b);
-                            if (isFinite(na) && isFinite(nb)) return na - nb;
-                            return String(a).localeCompare(String(b));
-                        })
-                        .map(function (k) { return val[k]; });
-                }
-                return [];
-            }
-
             function createDefaultState() {
                 var meetings = INITIAL_MEETINGS.map(function (m) {
-                    return {
-                        id: m.id,
-                        code: m.code,
-                        date: m.date,
-                        recipient: m.recipient
-                    };
+                    return { id: m.id, code: m.code, date: m.date, recipient: m.recipient };
                 });
 
                 var participants = INITIAL_PARTICIPANTS.map(function (p, idx) {
                     var payments = {};
                     var j;
                     for (j = 0; j < meetings.length; j++) {
-                        if (p.name === "SUPARMIN" && meetings[j].id === "p6") {
-                            payments[meetings[j].id] = false;
-                        } else {
-                            payments[meetings[j].id] = true;
-                        }
+                        payments[meetings[j].id] = !(p.name === "SUPARMIN" && meetings[j].id === "p6");
                     }
                     return {
                         id: "peserta_" + (idx + 1),
@@ -1755,22 +1735,20 @@
             }
 
             function normalizeState(raw) {
-                if (!raw || typeof raw !== "object") {
-                    return null;
-                }
-
-                var rawMeetings = toList(raw.meetings);
-                var rawParticipants = toList(raw.participants);
-
-                if (rawMeetings.length === 0 || rawParticipants.length === 0) {
+                if (
+                    !raw ||
+                    typeof raw !== "object" ||
+                    !Array.isArray(raw.meetings) ||
+                    raw.meetings.length === 0 ||
+                    !Array.isArray(raw.participants) ||
+                    raw.participants.length === 0
+                ) {
                     return null;
                 }
 
                 var rawFee = raw.feePerMeeting !== undefined ? raw.feePerMeeting : raw.nominal;
                 var fee = Number(rawFee);
-                if (!isFinite(fee) || fee < 0) {
-                    fee = DEFAULT_FEE;
-                }
+                if (!isFinite(fee) || fee < 0) fee = DEFAULT_FEE;
 
                 var titleStr = typeof raw.title === "string" && raw.title.trim() ? raw.title.trim() : DEFAULT_TITLE;
                 var subtitleStr = typeof raw.subtitle === "string" && raw.subtitle.trim() ? raw.subtitle.trim() : DEFAULT_SUBTITLE;
@@ -1786,16 +1764,16 @@
                     }
                 }
 
-                var cleanMeetings = rawMeetings.map(function (m, idx) {
+                var cleanMeetings = raw.meetings.map(function (m, idx) {
                     return {
                         id: m && m.id ? String(m.id) : "m_" + (idx + 1),
-                        code: "P" + (idx + 1),
+                        code: m && m.code ? String(m.code) : "P" + (idx + 1),
                         date: m && m.date ? String(m.date) : "10-Jul-24",
                         recipient: m && m.recipient ? String(m.recipient) : ""
                     };
                 });
 
-                var cleanParticipants = rawParticipants.map(function (p, idx) {
+                var cleanParticipants = raw.participants.map(function (p, idx) {
                     var payObj = {};
                     var k;
                     if (p && p.payments && typeof p.payments === "object") {
@@ -1816,14 +1794,10 @@
                 });
 
                 var nextP = Number(raw.nextParticipantSeq || raw.uidCounter);
-                if (!isFinite(nextP) || nextP <= cleanParticipants.length) {
-                    nextP = cleanParticipants.length + 1;
-                }
+                if (!isFinite(nextP) || nextP <= cleanParticipants.length) nextP = cleanParticipants.length + 1;
 
                 var nextM = Number(raw.nextMeetingSeq || raw.meetingCounter);
-                if (!isFinite(nextM) || nextM <= cleanMeetings.length) {
-                    nextM = cleanMeetings.length + 1;
-                }
+                if (!isFinite(nextM) || nextM <= cleanMeetings.length) nextM = cleanMeetings.length + 1;
 
                 return {
                     title: titleStr,
@@ -1840,52 +1814,18 @@
                 };
             }
 
-            function loadAuditLogs() {
-                try {
-                    var raw = window.localStorage ? window.localStorage.getItem(AUDIT_LOG_KEY) : null;
-                    var parsed = raw ? JSON.parse(raw) : [];
-                    return Array.isArray(parsed) ? parsed : [];
-                } catch (e) {
-                    return [];
-                }
-            }
-
-            function saveAuditLogs(logs) {
-                try {
-                    if (window.localStorage) {
-                        window.localStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(logs.slice(0, MAX_AUDIT_ENTRIES)));
-                    }
-                } catch (e) {}
-            }
-
-            function appendAuditLog(text) {
-                var clean = String(text || "").trim();
-                if (!clean) return;
-                var logs = loadAuditLogs();
-                if (logs.length > 0 && logs[0].msg === clean) return;
-                var now = new Date();
-                var timeStr = now.toLocaleDateString("id-ID") + " " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-                logs.unshift({ time: timeStr, msg: clean });
-                saveAuditLogs(logs);
-            }
-
             var inMemoryState = createDefaultState();
             var migrationStatusLabel = "V20 Baru";
-            var firebaseSyncLabel = "RTDB Siap: " + DEFAULT_PROJECT_ID;
+            var firebaseSyncLabel = "Cloud Siap: " + DEFAULT_PROJECT_ID;
             var fbAppInstance = null;
             var fbAppSignature = "";
 
             function getDefaultFirebaseSettings() {
                 return {
-                    serviceMode: "rtdb",
+                    serviceMode: "firestore",
                     path: "arisan_rt011_rw011/state_v20",
-                    autoSync: false,
-                    config: {
-                        projectId: DEFAULT_PROJECT_ID,
-                        databaseURL: DEFAULT_RTDB_URL,
-                        authDomain: DEFAULT_PROJECT_ID + ".firebaseapp.com",
-                        storageBucket: DEFAULT_PROJECT_ID + ".firebasestorage.app"
-                    }
+                    autoSync: true,
+                    config: Object.assign({}, EMBEDDED_FIREBASE_CONFIG)
                 };
             }
 
@@ -1900,11 +1840,11 @@
                         ? Object.assign({}, def.config, parsed.config)
                         : def.config;
                     return {
-                        serviceMode: parsed && parsed.serviceMode === "firestore" ? "firestore" : "rtdb",
+                        serviceMode: parsed && parsed.serviceMode === "rtdb" ? "rtdb" : "firestore",
                         path: parsed && typeof parsed.path === "string" && parsed.path.trim()
                             ? parsed.path.trim()
                             : def.path,
-                        autoSync: Boolean(parsed && parsed.autoSync),
+                        autoSync: parsed && typeof parsed.autoSync === "boolean" ? parsed.autoSync : true,
                         config: mergedCfg
                     };
                 } catch (err) {
@@ -1916,12 +1856,14 @@
 
             function saveFirebaseSettings(nextSettings) {
                 firebaseSettings = {
-                    serviceMode: nextSettings.serviceMode === "firestore" ? "firestore" : "rtdb",
+                    serviceMode: nextSettings.serviceMode === "rtdb" ? "rtdb" : "firestore",
                     path: nextSettings.path && nextSettings.path.trim()
                         ? nextSettings.path.trim()
                         : "arisan_rt011_rw011/state_v20",
                     autoSync: Boolean(nextSettings.autoSync),
-                    config: nextSettings.config && typeof nextSettings.config === "object" ? nextSettings.config : null
+                    config: nextSettings.config && typeof nextSettings.config === "object"
+                        ? nextSettings.config
+                        : Object.assign({}, EMBEDDED_FIREBASE_CONFIG)
                 };
                 try {
                     if (window.localStorage) {
@@ -1953,10 +1895,7 @@
             }
 
             function ensureFirebaseApp(settings) {
-                var cfg = settings && settings.config;
-                if (!cfg || typeof cfg !== "object" || (!cfg.apiKey && !cfg.databaseURL && !cfg.projectId)) {
-                    throw new Error("Konfigurasi Firebase belum diisi.");
-                }
+                var cfg = (settings && settings.config) || EMBEDDED_FIREBASE_CONFIG;
                 if (!window.firebase) {
                     throw new Error("SDK Firebase belum dimuat.");
                 }
@@ -1980,8 +1919,7 @@
             }
 
             function parseFirestoreDocPath(pathStr) {
-                var clean = String(pathStr || "arisan_rt011_rw011/state_v20")
-                    .replace(/^\/+|\/+$/g, "");
+                var clean = String(pathStr || "arisan_rt011_rw011/state_v20").replace(/^\/+|\/+$/g, "");
                 var parts = clean.split("/").filter(Boolean);
                 if (parts.length < 2) {
                     return { collection: "arisan_rt011_rw011", docId: "state_v20" };
@@ -1997,9 +1935,7 @@
                 try {
                     if (window.sessionStorage) {
                         var r = window.sessionStorage.getItem(ROLE_SESSION_KEY);
-                        if (r === "admin" || r === "pengurus") {
-                            return r;
-                        }
+                        if (r === "admin" || r === "pengurus") return r;
                     }
                 } catch (err) {}
                 return null;
@@ -2019,10 +1955,7 @@
 
             var activeRole = readSessionRole();
             var appState = createDefaultState();
-            var uiFilter = {
-                query: "",
-                status: "all"
-            };
+            var uiFilter = { query: "", status: "all" };
             var hasBootstrapped = false;
 
             function canEdit() {
@@ -2038,24 +1971,17 @@
             function setNotice(message, type) {
                 var strip = document.getElementById("feedbackStrip");
                 var msgEl = document.getElementById("feedbackMessage");
-                if (msgEl) {
-                    msgEl.textContent = message;
-                }
+                if (msgEl) msgEl.textContent = message;
                 if (strip) {
                     strip.className = "notice-strip";
                     if (type === "error") strip.classList.add("is-error");
                     else if (type === "success") strip.classList.add("is-success");
                     else if (type === "warn") strip.classList.add("is-warn");
                 }
-                if (message && String(message).indexOf("Mode Publik / Lihat Saja:") !== 0) {
-                    appendAuditLog(message);
-                }
             }
 
             function requireEditorAction(actionLabel) {
-                if (canEdit()) {
-                    return true;
-                }
+                if (canEdit()) return true;
                 setNotice(
                     "Akses ditolak: hanya Pengurus Arisan atau Admin yang bisa " + (actionLabel || "mengedit menu dan tombol ini") + ". Silakan login terlebih dahulu.",
                     "warn"
@@ -2063,13 +1989,19 @@
                 return false;
             }
 
-            function pushStateToFirebase(silentOnError) {
-                if (!firebaseSettings.config) {
-                    if (!silentOnError) {
-                        setNotice("Konfigurasi Firebase belum diatur. Buka Pengaturan Firebase & Akses di Menu 3.", "warn");
-                    }
-                    return Promise.resolve(false);
+            function updateFirebaseBadgeUI() {
+                var el = document.getElementById("firebaseSyncStatusBadge");
+                if (!el) return;
+                if (firebaseSyncLabel.indexOf("Error") !== -1) {
+                    el.textContent = firebaseSyncLabel;
+                    el.className = "status-chip chip-tunggakan";
+                } else {
+                    el.textContent = firebaseSyncLabel;
+                    el.className = "status-chip chip-lunas";
                 }
+            }
+
+            function pushStateToFirebase(silentOnError) {
                 try {
                     var appObj = ensureFirebaseApp(firebaseSettings);
                     var payload = {
@@ -2079,25 +2011,7 @@
                         version: STORAGE_KEY
                     };
 
-                    if (firebaseSettings.serviceMode === "firestore") {
-                        var fs = appObj.firestore();
-                        var loc = parseFirestoreDocPath(firebaseSettings.path);
-                        return fs.collection(loc.collection).doc(loc.docId).set(payload).then(function () {
-                            firebaseSyncLabel = "Firestore Sync OK";
-                            updateFirebaseBadgeUI();
-                            if (!silentOnError) {
-                                setNotice("Data berhasil disimpan (Push) ke Firestore (" + loc.collection + "/" + loc.docId + ").", "success");
-                            }
-                            return true;
-                        }).catch(function (err) {
-                            firebaseSyncLabel = "Cloud Error";
-                            updateFirebaseBadgeUI();
-                            if (!silentOnError) {
-                                setNotice("Gagal push ke Firestore: " + err.message, "error");
-                            }
-                            return false;
-                        });
-                    } else {
+                    if (firebaseSettings.serviceMode === "rtdb") {
                         var db = firebaseSettings.config && firebaseSettings.config.databaseURL
                             ? appObj.database(firebaseSettings.config.databaseURL)
                             : appObj.database();
@@ -2117,6 +2031,24 @@
                             }
                             return false;
                         });
+                    } else {
+                        var fs = appObj.firestore();
+                        var loc = parseFirestoreDocPath(firebaseSettings.path);
+                        return fs.collection(loc.collection).doc(loc.docId).set(payload).then(function () {
+                            firebaseSyncLabel = "Firestore Sync OK";
+                            updateFirebaseBadgeUI();
+                            if (!silentOnError) {
+                                setNotice("Data berhasil disimpan (Push) ke Firestore (" + loc.collection + "/" + loc.docId + ").", "success");
+                            }
+                            return true;
+                        }).catch(function (err) {
+                            firebaseSyncLabel = "Cloud Error";
+                            updateFirebaseBadgeUI();
+                            if (!silentOnError) {
+                                setNotice("Gagal push ke Firestore: " + err.message, "error");
+                            }
+                            return false;
+                        });
                     }
                 } catch (err) {
                     firebaseSyncLabel = "Cloud Error";
@@ -2128,106 +2060,103 @@
                 }
             }
 
-            function pullStateFromFirebase(applyImmediately) {
-                if (!firebaseSettings.config) {
-                    setNotice("Konfigurasi Firebase belum diatur. Buka Pengaturan Firebase & Akses di Menu 3.", "warn");
-                    return Promise.resolve(null);
-                }
+            function pullStateFromFirebase(applyImmediately, isAutoStartup) {
                 try {
                     var appObj = ensureFirebaseApp(firebaseSettings);
-                    if (firebaseSettings.serviceMode === "firestore") {
-                        var fs = appObj.firestore();
-                        var loc = parseFirestoreDocPath(firebaseSettings.path);
-                        return fs.collection(loc.collection).doc(loc.docId).get().then(function (docSnap) {
-                            if (!docSnap.exists) {
-                                firebaseSyncLabel = "Firestore Kosong";
-                                updateFirebaseBadgeUI();
-                                setNotice("Dokumen Firestore (" + loc.collection + "/" + loc.docId + ") belum memiliki data.", "warn");
-                                return null;
+                    if (isAutoStartup) {
+                        firebaseSyncLabel = "Sinkronisasi Cloud...";
+                        updateFirebaseBadgeUI();
+                    }
+
+                    var applyCloudCandidate = function (rawDoc, labelPrefix) {
+                        var candidateState = rawDoc && rawDoc.state ? rawDoc.state : rawDoc;
+                        var norm = normalizeState(candidateState);
+                        if (!norm) {
+                            if (!isAutoStartup) {
+                                setNotice("Format data di " + labelPrefix + " tidak valid.", "error");
                             }
-                            var rawDoc = docSnap.data();
-                            var candidateState = rawDoc && rawDoc.state ? rawDoc.state : rawDoc;
-                            var norm = normalizeState(candidateState);
-                            if (!norm) {
-                                setNotice("Format data di Firestore tidak valid.", "error");
-                                return null;
-                            }
-                            if ((!norm.authConfig || !norm.authConfig.pengurusPass) && appState.authConfig) {
+                            return null;
+                        }
+                        // Pertahankan kredensial pengurus lokal jika cloud belum menyimpannya
+                        if (!rawDoc.state || !rawDoc.state.authConfig) {
+                            if (appState && appState.authConfig) {
                                 norm.authConfig = appState.authConfig;
                             }
-                            firebaseSyncLabel = "Firestore Terhubung";
-                            updateFirebaseBadgeUI();
-                            if (applyImmediately) {
-                                appState = norm;
-                                persistState(appState, true);
-                                renderAllViews();
-                                setNotice("Data terbaru berhasil ditarik dari Firestore (" + appState.participants.length + " peserta, " + appState.meetings.length + " pertemuan).", "success");
+                        }
+                        firebaseSyncLabel = labelPrefix + " Terhubung";
+                        migrationStatusLabel = "Sync " + labelPrefix;
+                        updateFirebaseBadgeUI();
+
+                        if (applyImmediately) {
+                            appState = norm;
+                            persistState(appState, true);
+                            renderAllViews();
+                            if (isAutoStartup) {
+                                setNotice(
+                                    canEdit()
+                                        ? "Data terbaru dari " + labelPrefix + " dimuat otomatis. Mode edit aktif."
+                                        : "Data terbaru dari " + labelPrefix + " dimuat otomatis (Mode Publik / Lihat Saja).",
+                                    "success"
+                                );
+                            } else {
+                                setNotice("Data terbaru berhasil ditarik dari " + labelPrefix + ".", "success");
                             }
-                            return norm;
-                        }).catch(function (err) {
-                            firebaseSyncLabel = "Cloud Error";
-                            updateFirebaseBadgeUI();
-                            setNotice("Gagal menarik data dari Firestore: " + err.message, "error");
-                            return null;
-                        });
-                    } else {
+                        }
+                        return norm;
+                    };
+
+                    if (firebaseSettings.serviceMode === "rtdb") {
                         var db = firebaseSettings.config && firebaseSettings.config.databaseURL
                             ? appObj.database(firebaseSettings.config.databaseURL)
                             : appObj.database();
                         var cleanPath = String(firebaseSettings.path || "arisan_rt011_rw011/state_v20").replace(/^\/+|\/+$/g, "");
                         return db.ref(cleanPath).once("value").then(function (snap) {
                             if (!snap.exists()) {
-                                firebaseSyncLabel = "RTDB Kosong";
+                                firebaseSyncLabel = "RTDB Siap (Kosong)";
                                 updateFirebaseBadgeUI();
-                                setNotice("Path Realtime Database '" + cleanPath + "' belum memiliki data.", "warn");
+                                if (!isAutoStartup) {
+                                    setNotice("Path Realtime Database belum memiliki data. Klik Simpan / Push Firebase terlebih dahulu.", "warn");
+                                }
                                 return null;
                             }
-                            var rawVal = snap.val();
-                            var candidateState = rawVal && rawVal.state ? rawVal.state : rawVal;
-                            var norm = normalizeState(candidateState);
-                            if (!norm) {
-                                setNotice("Format data di Realtime Database tidak valid.", "error");
-                                return null;
-                            }
-                            if ((!norm.authConfig || !norm.authConfig.pengurusPass) && appState.authConfig) {
-                                norm.authConfig = appState.authConfig;
-                            }
-                            firebaseSyncLabel = "RTDB Terhubung";
-                            updateFirebaseBadgeUI();
-                            if (applyImmediately) {
-                                appState = norm;
-                                persistState(appState, true);
-                                renderAllViews();
-                                setNotice("Data terbaru berhasil ditarik dari RTDB '" + cleanPath + "' (" + appState.participants.length + " peserta, " + appState.meetings.length + " pertemuan).", "success");
-                            }
-                            return norm;
+                            return applyCloudCandidate(snap.val(), "RTDB");
                         }).catch(function (err) {
                             firebaseSyncLabel = "Cloud Error";
                             updateFirebaseBadgeUI();
-                            setNotice("Gagal menarik data dari RTDB: " + err.message, "error");
+                            if (!isAutoStartup) {
+                                setNotice("Gagal menarik data dari RTDB: " + err.message, "error");
+                            }
+                            return null;
+                        });
+                    } else {
+                        var fs = appObj.firestore();
+                        var loc = parseFirestoreDocPath(firebaseSettings.path);
+                        return fs.collection(loc.collection).doc(loc.docId).get().then(function (docSnap) {
+                            if (!docSnap.exists) {
+                                firebaseSyncLabel = "Firestore Siap (Kosong)";
+                                updateFirebaseBadgeUI();
+                                if (!isAutoStartup) {
+                                    setNotice("Dokumen Firestore belum memiliki data. Klik Simpan / Push Firebase terlebih dahulu.", "warn");
+                                }
+                                return null;
+                            }
+                            return applyCloudCandidate(docSnap.data(), "Firestore");
+                        }).catch(function (err) {
+                            firebaseSyncLabel = "Cloud Error";
+                            updateFirebaseBadgeUI();
+                            if (!isAutoStartup) {
+                                setNotice("Gagal menarik data dari Firestore: " + err.message, "error");
+                            }
                             return null;
                         });
                     }
                 } catch (err) {
                     firebaseSyncLabel = "Cloud Error";
                     updateFirebaseBadgeUI();
-                    setNotice("Gagal menarik data dari Firebase: " + err.message, "error");
+                    if (!isAutoStartup) {
+                        setNotice("Gagal menarik data dari Firebase: " + err.message, "error");
+                    }
                     return Promise.resolve(null);
-                }
-            }
-
-            function updateFirebaseBadgeUI() {
-                var el = document.getElementById("firebaseSyncStatusBadge");
-                if (!el) return;
-                if (!firebaseSettings.config) {
-                    el.textContent = "Cloud: Lokal / Off";
-                    el.className = "status-chip chip-storage";
-                } else if (firebaseSyncLabel.indexOf("Error") !== -1) {
-                    el.textContent = firebaseSyncLabel;
-                    el.className = "status-chip chip-tunggakan";
-                } else {
-                    el.textContent = firebaseSyncLabel;
-                    el.className = "status-chip chip-lunas";
                 }
             }
 
@@ -2238,7 +2167,7 @@
                         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
                     }
                 } catch (err) {}
-                if (!skipAutoPush && canEdit() && firebaseSettings && firebaseSettings.autoSync && firebaseSettings.config) {
+                if (!skipAutoPush && canEdit() && firebaseSettings && firebaseSettings.autoSync) {
                     pushStateToFirebase(true);
                 }
             }
@@ -2256,7 +2185,7 @@
                         var normCurrent = normalizeState(parsedCurrent);
                         if (normCurrent) {
                             inMemoryState = normCurrent;
-                            migrationStatusLabel = "V20 Tersimpan";
+                            migrationStatusLabel = "V20 Lokal";
                             return normCurrent;
                         }
                     }
@@ -2268,7 +2197,7 @@
                             parsedLegacy = JSON.parse(legacyRaw);
                             normLegacy = normalizeState(parsedLegacy);
                             if (normLegacy) {
-                                migrationStatusLabel = "Migrasi dari " + LEGACY_KEYS[i].replace("ARISAN_RT011_RW011_STATE_", "");
+                                migrationStatusLabel = "Migrasi " + LEGACY_KEYS[i].replace("ARISAN_RT011_RW011_STATE_", "");
                                 persistState(normLegacy, true);
                                 return normLegacy;
                             }
@@ -2369,9 +2298,7 @@
             function findParticipant(pid) {
                 var i;
                 for (i = 0; i < appState.participants.length; i++) {
-                    if (appState.participants[i].id === pid) {
-                        return appState.participants[i];
-                    }
+                    if (appState.participants[i].id === pid) return appState.participants[i];
                 }
                 return null;
             }
@@ -2379,9 +2306,7 @@
             function findMeeting(mid) {
                 var i;
                 for (i = 0; i < appState.meetings.length; i++) {
-                    if (appState.meetings[i].id === mid) {
-                        return { meeting: appState.meetings[i], index: i };
-                    }
+                    if (appState.meetings[i].id === mid) return { meeting: appState.meetings[i], index: i };
                 }
                 return null;
             }
@@ -2426,18 +2351,13 @@
                     sum = computeParticipantSummary(p);
                     totalUnpaidItems += sum.unpaidCount;
                     totalArrearsRp += sum.arrearsAmount;
-                    if (sum.unpaidCount === 0) {
-                        lunasCount++;
-                    } else {
-                        menunggakCount++;
-                    }
+                    if (sum.unpaidCount === 0) lunasCount++;
+                    else menunggakCount++;
                 }
 
                 for (i = 0; i < appState.meetings.length; i++) {
                     matchedP = findMatchedParticipant(appState.meetings[i].recipient);
-                    if (matchedP) {
-                        matchedCount++;
-                    }
+                    if (matchedP) matchedCount++;
                 }
 
                 return {
@@ -2468,18 +2388,11 @@
                     }
 
                     matchesStatus = true;
-                    if (mode === "lunas") {
-                        matchesStatus = sum.unpaidCount === 0;
-                    } else if (mode === "menunggak") {
-                        matchesStatus = sum.unpaidCount > 0;
-                    }
+                    if (mode === "lunas") matchesStatus = sum.unpaidCount === 0;
+                    else if (mode === "menunggak") matchesStatus = sum.unpaidCount > 0;
 
                     if (matchesQuery && matchesStatus) {
-                        result.push({
-                            number: i + 1,
-                            participant: p,
-                            summary: sum
-                        });
+                        result.push({ number: i + 1, participant: p, summary: sum });
                     }
                 }
                 return result;
@@ -2531,15 +2444,9 @@
                     }
                 }
 
-                if (openPengurusBtn) {
-                    openPengurusBtn.style.display = activeRole === "pengurus" ? "none" : "inline-flex";
-                }
-                if (openAdminBtn) {
-                    openAdminBtn.style.display = activeRole === "admin" ? "none" : "inline-flex";
-                }
-                if (logoutBtn) {
-                    logoutBtn.style.display = editable ? "inline-flex" : "none";
-                }
+                if (openPengurusBtn) openPengurusBtn.style.display = activeRole === "pengurus" ? "none" : "inline-flex";
+                if (openAdminBtn) openAdminBtn.style.display = activeRole === "admin" ? "none" : "inline-flex";
+                if (logoutBtn) logoutBtn.style.display = editable ? "inline-flex" : "none";
 
                 var writeBtns = document.querySelectorAll(".data-editor-write");
                 writeBtns.forEach(function (btn) {
@@ -2576,11 +2483,8 @@
                     }
                 }
 
-                if (prev && MONTH_OPTIONS.some(function (m) { return m.ym === prev; })) {
-                    sel.value = prev;
-                } else if (firstUnused) {
-                    sel.value = firstUnused;
-                }
+                if (prev && MONTH_OPTIONS.some(function (m) { return m.ym === prev; })) sel.value = prev;
+                else if (firstUnused) sel.value = firstUnused;
             }
 
             function renderHeaderAndSummary(filteredRows, globalSum) {
@@ -2590,14 +2494,10 @@
                     titleEl.textContent = appState.title || DEFAULT_TITLE;
                     document.title = appState.title || DEFAULT_TITLE;
                 }
-                if (subtitleEl) {
-                    subtitleEl.textContent = appState.subtitle || DEFAULT_SUBTITLE;
-                }
+                if (subtitleEl) subtitleEl.textContent = appState.subtitle || DEFAULT_SUBTITLE;
 
                 var badgeEl = document.getElementById("storageMigrationBadge");
-                if (badgeEl) {
-                    badgeEl.textContent = "V20 • " + migrationStatusLabel;
-                }
+                if (badgeEl) badgeEl.textContent = "V20 • " + migrationStatusLabel;
                 updateFirebaseBadgeUI();
 
                 var isAllLunas = globalSum.totalArrearsRp === 0 && globalSum.totalUnpaidItems === 0;
@@ -2605,45 +2505,27 @@
                 var boxMenunggak = document.getElementById("cardMenunggakPembayaran");
                 var statMenunggakRp = document.getElementById("statTotalMenunggakRp");
                 var metaMenunggak = document.getElementById("statMenunggakMeta");
-                if (statMenunggakRp) {
-                    statMenunggakRp.textContent = formatRupiah(globalSum.totalArrearsRp);
-                }
-                if (metaMenunggak) {
-                    metaMenunggak.textContent = globalSum.menunggakCount + " peserta menunggak (" + globalSum.totalUnpaidItems + " slot)";
-                }
-                if (boxMenunggak) {
-                    boxMenunggak.className = globalSum.totalArrearsRp === 0 ? "summary-box box-ok" : "summary-box box-alert";
-                }
+                if (statMenunggakRp) statMenunggakRp.textContent = formatRupiah(globalSum.totalArrearsRp);
+                if (metaMenunggak) metaMenunggak.textContent = globalSum.menunggakCount + " peserta menunggak (" + globalSum.totalUnpaidItems + " slot)";
+                if (boxMenunggak) boxMenunggak.className = globalSum.totalArrearsRp === 0 ? "summary-box box-ok" : "summary-box box-alert";
 
                 var statPesertaAktif = document.getElementById("statPesertaAktif");
                 var metaPesertaAktif = document.getElementById("statPesertaAktifMeta");
-                if (statPesertaAktif) {
-                    statPesertaAktif.textContent = String(appState.participants.length);
-                }
-                if (metaPesertaAktif) {
-                    metaPesertaAktif.textContent = filteredRows.length + " dari " + appState.participants.length + " peserta tampil";
-                }
+                if (statPesertaAktif) statPesertaAktif.textContent = String(appState.participants.length);
+                if (metaPesertaAktif) metaPesertaAktif.textContent = filteredRows.length + " dari " + appState.participants.length + " peserta tampil";
 
                 var statPertemuanAktif = document.getElementById("statPertemuanAktif");
                 var metaPertemuanAktif = document.getElementById("statPertemuanAktifMeta");
                 var lastDate = appState.meetings.length > 0 ? appState.meetings[appState.meetings.length - 1].date : "-";
-                if (statPertemuanAktif) {
-                    statPertemuanAktif.textContent = appState.meetings.length + " Sesi";
-                }
-                if (metaPertemuanAktif) {
-                    metaPertemuanAktif.textContent = "P1 s/d P" + appState.meetings.length + " (s.d. " + lastDate + ")";
-                }
+                if (statPertemuanAktif) statPertemuanAktif.textContent = appState.meetings.length + " Sesi";
+                if (metaPertemuanAktif) metaPertemuanAktif.textContent = "P1 s/d P" + appState.meetings.length + " (s.d. " + lastDate + ")";
 
                 var statIuran = document.getElementById("statIuranPertemuan");
                 var metaIuran = document.getElementById("statIuranPertemuanMeta");
                 var btnEditFee = document.getElementById("editFeeBtn");
                 if (btnEditFee) btnEditFee.textContent = "Edit Tarif Iuran (" + formatRupiah(appState.feePerMeeting) + ")";
-                if (statIuran) {
-                    statIuran.textContent = formatRupiah(appState.feePerMeeting);
-                }
-                if (metaIuran) {
-                    metaIuran.textContent = "Status lunas: " + globalSum.lunasCount + " / " + appState.participants.length + " peserta";
-                }
+                if (statIuran) statIuran.textContent = formatRupiah(appState.feePerMeeting);
+                if (metaIuran) metaIuran.textContent = "Status lunas: " + globalSum.lunasCount + " / " + appState.participants.length + " peserta";
 
                 var headerStatusBadge = document.getElementById("headerOverallStatusBadge");
                 if (headerStatusBadge) {
@@ -2657,9 +2539,7 @@
                 }
 
                 var fbCounter = document.getElementById("feedbackCounter");
-                if (fbCounter) {
-                    fbCounter.textContent = appState.participants.length + " Peserta • " + appState.meetings.length + " Pertemuan";
-                }
+                if (fbCounter) fbCounter.textContent = appState.participants.length + " Peserta • " + appState.meetings.length + " Pertemuan";
             }
 
             function renderRecipientBelowSection(globalSum) {
@@ -2675,8 +2555,7 @@
                 var disabledAttr = editable ? "" : " disabled";
                 matchedNamesList = [];
 
-                var headHtml = "<tr>" +
-                    "<th class='col-left' style='min-width:190px;'>Penerima Arisan</th>";
+                var headHtml = "<tr><th class='col-left' style='min-width:190px;'>Penerima Arisan</th>";
 
                 for (j = 0; j < appState.meetings.length; j++) {
                     m = appState.meetings[j];
@@ -2694,17 +2573,14 @@
                 headHtml += "<th style='min-width:115px;'>Ringkasan Cocok</th></tr>";
                 thead.innerHTML = headHtml;
 
-                var bodyHtml = "<tr>" +
-                    "<td class='rec-label-cell'>PENERIMA ARISAN (COCOK)</td>";
+                var bodyHtml = "<tr><td class='rec-label-cell'>PENERIMA ARISAN (COCOK)</td>";
 
                 for (j = 0; j < appState.meetings.length; j++) {
                     m = appState.meetings[j];
                     recVal = m.recipient || "";
                     matchedP = findMatchedParticipant(recVal);
                     isMatch = Boolean(matchedP);
-                    if (isMatch) {
-                        matchedNamesList.push("P" + (j + 1) + ": " + matchedP.name);
-                    }
+                    if (isMatch) matchedNamesList.push("P" + (j + 1) + ": " + matchedP.name);
 
                     selectHtml = "<select class='rec-dropdown' data-rec-select='" + escapeAttr(m.id) + "'" + disabledAttr + " aria-label='Pilih penerima P" + (j + 1) + "'>" +
                         "<option value=''>-- Pilih Peserta --</option>";
@@ -2720,13 +2596,9 @@
                     }
                     selectHtml += "</select>";
 
-                    if (isMatch) {
-                        tagHtml = "<span class='rec-match-tag is-cocok'>SUDAH DAPAT / COCOK</span>";
-                    } else if (recVal.trim() !== "") {
-                        tagHtml = "<span class='rec-match-tag is-belum'>BELUM COCOK DAFTAR</span>";
-                    } else {
-                        tagHtml = "<span class='rec-match-tag is-belum'>KOSONG</span>";
-                    }
+                    if (isMatch) tagHtml = "<span class='rec-match-tag is-cocok'>SUDAH DAPAT / COCOK</span>";
+                    else if (recVal.trim() !== "") tagHtml = "<span class='rec-match-tag is-belum'>BELUM COCOK DAFTAR</span>";
+                    else tagHtml = "<span class='rec-match-tag is-belum'>KOSONG</span>";
 
                     bodyHtml +=
                         "<td class='" + (isMatch ? "rec-matched-green" : "") + "'>" +
@@ -2836,7 +2708,7 @@
                         bodyHtml += "<tr class='" + rowClasses.join(" ") + "'>" +
                             "<td class='text-center font-semibold'>" + filteredRows[r].number + "</td>" +
                             "<td class='font-semibold" + (sum.hasWon ? " cell-winner-green" : "") + "'>" +
-                            "<span class='editable-text-span" + lockClass + "' data-inline-pid='" + escapeAttr(p.id) + "' data-inline-field='name' title='" + (editable ? "Klik untuk edit nama peserta" : "Hanya Pengurus Arisan atau Admin yang dapat mengedit nama") + "'>" +
+                            "<span class='editable-text-span" + lockClass + "' data-inline-pid='" + escapeAttr(p.id) + "' data-inline-field='name' title='" + (editable ? "Klik untuk edit nama" : "Hanya Pengurus Arisan atau Admin yang dapat mengedit nama") + "'>" +
                             escapeHtml(p.name) +
                             "</span>" +
                             winnerBadgeHtml +
@@ -2854,15 +2726,10 @@
                             checkedAttr = isPaid ? " checked" : "";
 
                             cellClasses = ["text-center"];
-                            if (isMatchedInCol) {
-                                cellClasses.push("cell-winner-exact");
-                            } else if (sum.hasWon) {
-                                cellClasses.push("cell-winner-green");
-                            }
+                            if (isMatchedInCol) cellClasses.push("cell-winner-exact");
+                            else if (sum.hasWon) cellClasses.push("cell-winner-green");
 
-                            winnerSubTag = isMatchedInCol
-                                ? "<span class='winner-cell-tag'>SUDAH DAPAT / COCOK</span>"
-                                : "";
+                            winnerSubTag = isMatchedInCol ? "<span class='winner-cell-tag'>SUDAH DAPAT / COCOK</span>" : "";
 
                             bodyHtml +=
                                 "<td class='" + cellClasses.join(" ") + "'>" +
@@ -2906,11 +2773,8 @@
                     var paidInCol = 0;
                     var unpaidInCol = 0;
                     for (r = 0; r < appState.participants.length; r++) {
-                        if (Boolean(appState.participants[r].payments && appState.participants[r].payments[m.id])) {
-                            paidInCol++;
-                        } else {
-                            unpaidInCol++;
-                        }
+                        if (Boolean(appState.participants[r].payments && appState.participants[r].payments[m.id])) paidInCol++;
+                        else unpaidInCol++;
                     }
                     var colCollectedRp = paidInCol * appState.feePerMeeting;
                     var colUnpaidRp = unpaidInCol * appState.feePerMeeting;
@@ -2966,12 +2830,8 @@
 
                 var pct = Math.round(currentZoom * 100) + "%";
                 var labelEl = document.getElementById("zoomLevelLabel");
-                if (labelEl) {
-                    labelEl.textContent = pct;
-                }
-                if (announce) {
-                    setNotice("Skala zoom tabel diatur ke " + pct + ".", "success");
-                }
+                if (labelEl) labelEl.textContent = pct;
+                if (announce) setNotice("Skala zoom tabel diatur ke " + pct + ".", "success");
             }
 
             function wirePinchAndZoomControls() {
@@ -2979,21 +2839,9 @@
                 var zoomOutBtn = document.getElementById("zoomOutBtn");
                 var zoomResetBtn = document.getElementById("zoomResetBtn");
 
-                if (zoomInBtn) {
-                    zoomInBtn.addEventListener("click", function () {
-                        updateTableZoom(currentZoom + ZOOM_STEP, true);
-                    });
-                }
-                if (zoomOutBtn) {
-                    zoomOutBtn.addEventListener("click", function () {
-                        updateTableZoom(currentZoom - ZOOM_STEP, true);
-                    });
-                }
-                if (zoomResetBtn) {
-                    zoomResetBtn.addEventListener("click", function () {
-                        updateTableZoom(1.0, true);
-                    });
-                }
+                if (zoomInBtn) zoomInBtn.addEventListener("click", function () { updateTableZoom(currentZoom + ZOOM_STEP, true); });
+                if (zoomOutBtn) zoomOutBtn.addEventListener("click", function () { updateTableZoom(currentZoom - ZOOM_STEP, true); });
+                if (zoomResetBtn) zoomResetBtn.addEventListener("click", function () { updateTableZoom(1.0, true); });
 
                 var scrollBoxes = [
                     document.getElementById("paymentTableWrapper"),
@@ -3028,9 +2876,7 @@
                     }, { passive: false });
 
                     box.addEventListener("touchend", function (e) {
-                        if (!e.touches || e.touches.length < 2) {
-                            pinchStartDist = 0;
-                        }
+                        if (!e.touches || e.touches.length < 2) pinchStartDist = 0;
                     }, { passive: true });
                 });
 
@@ -3060,9 +2906,7 @@
                 var found = findMeeting(mid);
                 if (!p || !found) return;
 
-                if (!p.payments || typeof p.payments !== "object") {
-                    p.payments = {};
-                }
+                if (!p.payments || typeof p.payments !== "object") p.payments = {};
                 p.payments[mid] = Boolean(checkedVal);
                 persistState(appState);
                 renderAllViews();
@@ -3236,9 +3080,7 @@
                     opt.textContent = MONTH_OPTIONS[i].label;
                     picker.appendChild(opt);
                 }
-                if (preselectedYm) {
-                    picker.value = preselectedYm;
-                }
+                if (preselectedYm) picker.value = preselectedYm;
 
                 html = "";
                 for (i = 0; i < appState.participants.length; i++) {
@@ -3267,9 +3109,7 @@
                 for (i = 0; i < boxes.length; i++) {
                     if (boxes[i].checked) checked++;
                 }
-                if (countEl) {
-                    countEl.textContent = checked + " dari " + boxes.length + " peserta dicentang";
-                }
+                if (countEl) countEl.textContent = checked + " dari " + boxes.length + " peserta dicentang";
             }
 
             function startInlineDateEdit(btnEl) {
@@ -3303,17 +3143,10 @@
                 }
 
                 inp.addEventListener("keydown", function (e) {
-                    if (e.key === "Enter") {
-                        e.preventDefault();
-                        finish(false);
-                    } else if (e.key === "Escape") {
-                        e.preventDefault();
-                        finish(true);
-                    }
+                    if (e.key === "Enter") { e.preventDefault(); finish(false); }
+                    else if (e.key === "Escape") { e.preventDefault(); finish(true); }
                 });
-                inp.addEventListener("blur", function () {
-                    finish(false);
-                });
+                inp.addEventListener("blur", function () { finish(false); });
 
                 parent.innerHTML = "";
                 parent.appendChild(inp);
@@ -3358,17 +3191,10 @@
                 }
 
                 inp.addEventListener("keydown", function (e) {
-                    if (e.key === "Enter") {
-                        e.preventDefault();
-                        finish(false);
-                    } else if (e.key === "Escape") {
-                        e.preventDefault();
-                        finish(true);
-                    }
+                    if (e.key === "Enter") { e.preventDefault(); finish(false); }
+                    else if (e.key === "Escape") { e.preventDefault(); finish(true); }
                 });
-                inp.addEventListener("blur", function () {
-                    finish(false);
-                });
+                inp.addEventListener("blur", function () { finish(false); });
 
                 spanEl.innerHTML = "";
                 spanEl.appendChild(inp);
@@ -3385,7 +3211,6 @@
                 document.getElementById("editPhoneInput").value = p.phone || "";
                 openModal("editParticipantModal");
                 document.getElementById("editNameInput").focus();
-                document.getElementById("editNameInput").select();
             }
 
             function deleteParticipant(pid) {
@@ -3393,10 +3218,7 @@
                 var idx = -1;
                 var i;
                 for (i = 0; i < appState.participants.length; i++) {
-                    if (appState.participants[i].id === pid) {
-                        idx = i;
-                        break;
-                    }
+                    if (appState.participants[i].id === pid) { idx = i; break; }
                 }
                 if (idx === -1) return;
                 var removed = appState.participants[idx];
@@ -3408,18 +3230,12 @@
 
             function getFileDateStamp() {
                 var now = new Date();
-                var y = now.getFullYear();
-                var m = String(now.getMonth() + 1).padStart(2, "0");
-                var d = String(now.getDate()).padStart(2, "0");
-                return y + "-" + m + "-" + d;
+                return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
             }
 
             function csvCell(v) {
                 var s = String(v === undefined || v === null ? "" : v);
-                if (/[",\r\n]/.test(s)) {
-                    return '"' + s.replace(/"/g, '""') + '"';
-                }
-                return s;
+                return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
             }
 
             function downloadBlobFile(content, mimeType, filename) {
@@ -3432,9 +3248,7 @@
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
-                    setTimeout(function () {
-                        URL.revokeObjectURL(url);
-                    }, 1000);
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
                     return true;
                 } catch (err) {
                     setNotice("Gagal mengunduh file: " + err.message, "error");
@@ -3540,6 +3354,129 @@
                 }
             }
 
+            function loadAuditLogs() {
+                try {
+                    var raw = window.localStorage ? window.localStorage.getItem(AUDIT_LOG_KEY) : null;
+                    var parsed = raw ? JSON.parse(raw) : [];
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function saveAuditLogs(logs) {
+                try {
+                    if (window.localStorage) {
+                        window.localStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(logs.slice(0, MAX_AUDIT_ENTRIES)));
+                    }
+                } catch (e) {}
+            }
+
+            function appendAuditLog(text) {
+                var clean = String(text || "").trim();
+                if (!clean) return;
+                var logs = loadAuditLogs();
+                if (logs.length > 0 && logs[0].msg === clean) return;
+                var now = new Date();
+                var timeStr = now.toLocaleDateString("id-ID") + " " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                logs.unshift({ time: timeStr, msg: clean });
+                saveAuditLogs(logs);
+            }
+
+            function renderAuditLogModal() {
+                var box = document.getElementById("dataHealthCheckSummary");
+                if (box) {
+                    var noPhoneCount = 0;
+                    var duplicateNames = {};
+                    var seenNames = {};
+                    var totalPaidSlots = 0;
+                    var totalUnpaidSlots = 0;
+
+                    appState.participants.forEach(function (p) {
+                        var nm = String(p.name || "").trim().toUpperCase();
+                        if (nm) {
+                            if (seenNames[nm]) duplicateNames[nm] = (duplicateNames[nm] || 1) + 1;
+                            seenNames[nm] = true;
+                        }
+                        if (!String(p.phone || "").trim()) noPhoneCount++;
+                        appState.meetings.forEach(function (m) {
+                            if (p.payments && p.payments[m.id]) totalPaidSlots++;
+                            else totalUnpaidSlots++;
+                        });
+                    });
+
+                    var dupList = Object.keys(duplicateNames);
+                    var emptyRecipients = appState.meetings.filter(function (m) { return !String(m.recipient || "").trim(); }).length;
+
+                    box.innerHTML =
+                        "<strong>Hasil Cek Konsistensi Data V20:</strong><br>" +
+                        "&bull; Total Peserta: <strong>" + appState.participants.length + "</strong> | Total Pertemuan: <strong>" + appState.meetings.length + "</strong> | Tarif: <strong>" + formatRupiah(appState.feePerMeeting) + "</strong><br>" +
+                        "&bull; Slot Terbayar: <strong>" + totalPaidSlots + "</strong> | Slot Belum Bayar: <strong>" + totalUnpaidSlots + "</strong><br>" +
+                        "&bull; Peserta Tanpa No. HP/WA: <strong>" + noPhoneCount + "</strong> | Pertemuan Tanpa Nama Penerima: <strong>" + emptyRecipients + "</strong><br>" +
+                        "&bull; Nama Peserta Duplikat: <strong>" + (dupList.length > 0 ? escapeHtml(dupList.join(", ")) : "Tidak ada (Aman)") + "</strong>";
+                }
+
+                var listEl = document.getElementById("sessionAuditLogList");
+                if (!listEl) return;
+                var logs = loadAuditLogs();
+                if (logs.length === 0) {
+                    listEl.innerHTML = "<div class='text-slate-500 py-2'>Belum ada catatan aktivitas baru pada sesi ini.</div>";
+                    return;
+                }
+                listEl.innerHTML = logs.map(function (item) {
+                    return "<div class='checklist-item' style='flex-direction: column; align-items: flex-start; gap: 2px;'>" +
+                        "<span style='font-size: 10px; color: #64748b; font-weight: 700;'>" + escapeHtml(item.time) + "</span>" +
+                        "<span style='color: #0f172a;'>" + escapeHtml(item.msg) + "</span>" +
+                        "</div>";
+                }).join("");
+            }
+
+            function parseImportedBackupJson(rawObj) {
+                if (!rawObj || typeof rawObj !== "object") throw new Error("File JSON tidak valid.");
+                if (Array.isArray(rawObj.meetings) && Array.isArray(rawObj.participants)) return rawObj;
+                if (rawObj.state && Array.isArray(rawObj.state.meetings) && Array.isArray(rawObj.state.participants)) return rawObj.state;
+
+                if (Array.isArray(rawObj.pertemuan) && Array.isArray(rawObj.peserta) && rawObj.pertemuan.length > 0 && rawObj.peserta.length > 0) {
+                    var meetings = rawObj.pertemuan.map(function (m, idx) {
+                        return {
+                            id: m.id ? String(m.id) : "p" + (idx + 1),
+                            code: "P" + (idx + 1),
+                            date: m.tanggal ? String(m.tanggal) : "10-Jul-24",
+                            recipient: m.penerimaArisan ? String(m.penerimaArisan) : ""
+                        };
+                    });
+                    var participants = rawObj.peserta.map(function (p, idx) {
+                        var payObj = {};
+                        var bayar = p.pembayaran && typeof p.pembayaran === "object" ? p.pembayaran : {};
+                        meetings.forEach(function (m, mIdx) {
+                            var exactKey = "P" + (mIdx + 1) + " (" + m.date + ")";
+                            if (Object.prototype.hasOwnProperty.call(bayar, exactKey)) {
+                                payObj[m.id] = Boolean(bayar[exactKey]);
+                            } else {
+                                var prefix = "P" + (mIdx + 1) + " ";
+                                var foundKey = Object.keys(bayar).find(function (k) { return k.indexOf(prefix) === 0; });
+                                payObj[m.id] = foundKey ? Boolean(bayar[foundKey]) : false;
+                            }
+                        });
+                        return {
+                            id: p.id ? String(p.id) : "peserta_" + (idx + 1),
+                            name: p.nama ? String(p.nama) : "PESERTA " + (idx + 1),
+                            phone: p.noHpWa ? String(p.noHpWa) : "",
+                            payments: payObj
+                        };
+                    });
+                    return {
+                        title: rawObj.aplikasi || DEFAULT_TITLE,
+                        feePerMeeting: Number(rawObj.iuranPerPertemuan) >= 0 ? Number(rawObj.iuranPerPertemuan) : DEFAULT_FEE,
+                        meetings: meetings,
+                        participants: participants,
+                        nextParticipantSeq: participants.length + 1,
+                        nextMeetingSeq: meetings.length + 1
+                    };
+                }
+                throw new Error("Struktur JSON tidak dikenali sebagai backup ARISAN RT 011 RW 011.");
+            }
+
             function syncFirebaseModalInputs() {
                 var pUserInp = document.getElementById("pengurusUserSettingInput");
                 var pPassInp = document.getElementById("pengurusPassSettingInput");
@@ -3554,23 +3491,14 @@
 
                 if (pUserInp) pUserInp.value = currentPUser;
                 if (pPassInp) pPassInp.value = currentPPass;
-                if (modeSel) modeSel.value = firebaseSettings.serviceMode || "rtdb";
+                if (modeSel) modeSel.value = firebaseSettings.serviceMode || "firestore";
                 if (pathInp) pathInp.value = firebaseSettings.path || "arisan_rt011_rw011/state_v20";
-                if (cfgArea) {
-                    cfgArea.value = firebaseSettings.config
-                        ? JSON.stringify(firebaseSettings.config, null, 2)
-                        : "";
-                }
+                if (cfgArea) cfgArea.value = JSON.stringify(firebaseSettings.config || EMBEDDED_FIREBASE_CONFIG, null, 2);
                 if (autoChk) autoChk.checked = Boolean(firebaseSettings.autoSync);
                 if (box) {
-                    var hasApiKey = Boolean(firebaseSettings.config && firebaseSettings.config.apiKey);
                     box.textContent =
-                        (firebaseSettings.config
-                            ? "Target " + (firebaseSettings.serviceMode === "firestore" ? "Firestore" : "Realtime Database") +
-                              " (" + (firebaseSettings.config.databaseURL || DEFAULT_RTDB_URL) + ", path: " + firebaseSettings.path + "). " +
-                              (hasApiKey ? "apiKey sudah terisi. " : "Lengkapi apiKey & appId Web App sebelum Push/Pull. ")
-                            : "Firebase belum diisi (data lokal aktif). ") +
-                        "Kredensial Pengurus Arisan saat ini: " + currentPUser + " / " + currentPPass + ".";
+                        "Target " + (firebaseSettings.serviceMode === "rtdb" ? "Realtime Database" : "Cloud Firestore") +
+                        " (" + DEFAULT_PROJECT_ID + ", path: " + firebaseSettings.path + "). Auto-Pull saat buka/refresh halaman aktif.";
                 }
             }
 
@@ -3596,127 +3524,12 @@
                 document.getElementById("loginUserInput").focus();
             }
 
-            function runDataConsistencyCheck() {
-                var box = document.getElementById("dataHealthCheckSummary");
-                if (!box) return;
-                var participants = Array.isArray(appState.participants) ? appState.participants : [];
-                var meetings = Array.isArray(appState.meetings) ? appState.meetings : [];
-                var fee = Number(appState.feePerMeeting) || 0;
-
-                var noPhoneCount = 0;
-                var duplicateNames = {};
-                var seenNames = {};
-                var totalPaidSlots = 0;
-                var totalUnpaidSlots = 0;
-
-                participants.forEach(function (p) {
-                    var nm = String(p.name || "").trim().toUpperCase();
-                    if (nm) {
-                        if (seenNames[nm]) duplicateNames[nm] = (duplicateNames[nm] || 1) + 1;
-                        seenNames[nm] = true;
-                    }
-                    if (!String(p.phone || "").trim()) noPhoneCount++;
-                    meetings.forEach(function (m) {
-                        if (p.payments && p.payments[m.id]) totalPaidSlots++;
-                        else totalUnpaidSlots++;
-                    });
-                });
-
-                var dupList = Object.keys(duplicateNames);
-                var emptyRecipients = meetings.filter(function (m) { return !String(m.recipient || "").trim(); }).length;
-
-                box.innerHTML =
-                    "<strong>Hasil Cek Konsistensi Data V20:</strong><br>" +
-                    "&bull; Total Peserta: <strong>" + participants.length + "</strong> | Total Pertemuan: <strong>" + meetings.length + "</strong> | Tarif: <strong>Rp " + fee.toLocaleString("id-ID") + "</strong><br>" +
-                    "&bull; Slot Terbayar: <strong>" + totalPaidSlots + "</strong> | Slot Belum Bayar: <strong>" + totalUnpaidSlots + "</strong><br>" +
-                    "&bull; Peserta Tanpa No. HP/WA: <strong>" + noPhoneCount + "</strong> | Pertemuan Tanpa Nama Penerima: <strong>" + emptyRecipients + "</strong><br>" +
-                    "&bull; Nama Peserta Duplikat: <strong>" + (dupList.length > 0 ? escapeHtml(dupList.join(", ")) : "Tidak ada (Aman)") + "</strong>";
-            }
-
-            function renderAuditLogModal() {
-                runDataConsistencyCheck();
-                var listEl = document.getElementById("sessionAuditLogList");
-                if (!listEl) return;
-                var logs = loadAuditLogs();
-                if (logs.length === 0) {
-                    listEl.innerHTML = "<div class='text-slate-500 py-2'>Belum ada catatan aktivitas baru pada sesi ini.</div>";
-                    return;
-                }
-                listEl.innerHTML = logs.map(function (item) {
-                    return "<div class='checklist-item' style='flex-direction: column; align-items: flex-start; gap: 2px;'>" +
-                        "<span style='font-size: 10px; color: #64748b; font-weight: 700;'>" + escapeHtml(item.time) + "</span>" +
-                        "<span style='color: #0f172a;'>" + escapeHtml(item.msg) + "</span>" +
-                        "</div>";
-                }).join("");
-            }
-
-            function parseImportedBackupJson(rawObj) {
-                if (!rawObj || typeof rawObj !== "object") {
-                    throw new Error("File JSON tidak valid.");
-                }
-                if (rawObj.meetings || rawObj.participants) {
-                    return rawObj;
-                }
-                if (rawObj.state && (rawObj.state.meetings || rawObj.state.participants)) {
-                    return rawObj.state;
-                }
-                var mList = toList(rawObj.pertemuan);
-                var pList = toList(rawObj.peserta);
-                if (mList.length > 0 && pList.length > 0) {
-                    var meetings = mList.map(function (m, idx) {
-                        return {
-                            id: m.id ? String(m.id) : "p" + (idx + 1),
-                            code: "P" + (idx + 1),
-                            date: m.tanggal ? String(m.tanggal) : "10-Jul-24",
-                            recipient: m.penerimaArisan ? String(m.penerimaArisan) : ""
-                        };
-                    });
-                    var participants = pList.map(function (p, idx) {
-                        var payObj = {};
-                        var bayar = p.pembayaran && typeof p.pembayaran === "object" ? p.pembayaran : {};
-                        meetings.forEach(function (m, mIdx) {
-                            var exactKey = "P" + (mIdx + 1) + " (" + m.date + ")";
-                            if (Object.prototype.hasOwnProperty.call(bayar, exactKey)) {
-                                payObj[m.id] = Boolean(bayar[exactKey]);
-                            } else {
-                                var prefix = "P" + (mIdx + 1) + " ";
-                                var foundKey = Object.keys(bayar).find(function (k) { return k.indexOf(prefix) === 0; });
-                                payObj[m.id] = foundKey ? Boolean(bayar[foundKey]) : false;
-                            }
-                        });
-                        return {
-                            id: p.id ? String(p.id) : "peserta_" + (idx + 1),
-                            name: p.nama ? String(p.nama) : "PESERTA " + (idx + 1),
-                            phone: p.noHpWa ? String(p.noHpWa) : "",
-                            payments: payObj
-                        };
-                    });
-                    return {
-                        title: rawObj.aplikasi || "ARISAN RT 011 RW 011",
-                        feePerMeeting: Number(rawObj.iuranPerPertemuan) >= 0 ? Number(rawObj.iuranPerPertemuan) : 30000,
-                        meetings: meetings,
-                        participants: participants,
-                        nextParticipantSeq: participants.length + 1,
-                        nextMeetingSeq: meetings.length + 1
-                    };
-                }
-                throw new Error("Struktur JSON tidak dikenali sebagai backup ARISAN RT 011 RW 011.");
-            }
-
             function wireAllEvents() {
                 var openPengurusBtn = document.getElementById("openPengurusLoginBtn");
-                if (openPengurusBtn) {
-                    openPengurusBtn.addEventListener("click", function () {
-                        openRoleLoginDialog("pengurus");
-                    });
-                }
+                if (openPengurusBtn) openPengurusBtn.addEventListener("click", function () { openRoleLoginDialog("pengurus"); });
 
                 var openAdminBtn = document.getElementById("openAdminLoginBtn");
-                if (openAdminBtn) {
-                    openAdminBtn.addEventListener("click", function () {
-                        openRoleLoginDialog("admin");
-                    });
-                }
+                if (openAdminBtn) openAdminBtn.addEventListener("click", function () { openRoleLoginDialog("admin"); });
 
                 var loginRoleSelect = document.getElementById("loginRoleSelect");
                 if (loginRoleSelect) {
@@ -3758,11 +3571,9 @@
                                 "Login " + getRoleDisplayLabel(activeRole) + " berhasil. Seluruh menu dan tombol edit sekarang aktif.",
                                 "success"
                             );
-                        } else {
-                            if (errBox) {
-                                errBox.textContent = "User atau Pass tidak sesuai untuk peran " + getRoleDisplayLabel(chosenRole) + ". Silakan periksa kembali.";
-                                errBox.style.display = "block";
-                            }
+                        } else if (errBox) {
+                            errBox.textContent = "User atau Pass tidak sesuai untuk peran " + getRoleDisplayLabel(chosenRole) + ". Silakan periksa kembali.";
+                            errBox.style.display = "block";
                         }
                     });
                 }
@@ -3822,17 +3633,15 @@
                     fbTestBtn.addEventListener("click", function () {
                         var box = document.getElementById("fbModalStatusBox");
                         try {
-                            var cfg = parseFirebaseConfigInput(document.getElementById("fbConfigJsonInput").value);
+                            var cfg = parseFirebaseConfigInput(document.getElementById("fbConfigJsonInput").value) || EMBEDDED_FIREBASE_CONFIG;
                             var mode = document.getElementById("fbServiceModeSelect").value;
                             var path = document.getElementById("fbNodePathInput").value.trim() || "arisan_rt011_rw011/state_v20";
                             ensureFirebaseApp({ serviceMode: mode, path: path, config: cfg });
                             if (box) {
-                                box.textContent = "Koneksi SDK Firebase berhasil diinisialisasi (" + (mode === "firestore" ? "Firestore" : "Realtime Database") + ").";
+                                box.textContent = "Koneksi SDK Firebase berhasil diinisialisasi (" + (mode === "rtdb" ? "Realtime Database" : "Cloud Firestore") + ").";
                             }
                         } catch (err) {
-                            if (box) {
-                                box.textContent = "Gagal menguji konfigurasi: " + err.message;
-                            }
+                            if (box) box.textContent = "Gagal menguji konfigurasi: " + err.message;
                         }
                     });
                 }
@@ -3840,19 +3649,14 @@
                 var fbClearBtn = document.getElementById("fbClearConfigBtn");
                 if (fbClearBtn) {
                     fbClearBtn.addEventListener("click", function () {
-                        if (!requireEditorAction("menghapus konfigurasi Firebase")) return;
-                        saveFirebaseSettings({
-                            serviceMode: "rtdb",
-                            path: "arisan_rt011_rw011/state_v20",
-                            autoSync: false,
-                            config: null
-                        });
+                        if (!requireEditorAction("mereset konfigurasi Firebase")) return;
+                        saveFirebaseSettings(getDefaultFirebaseSettings());
                         fbAppInstance = null;
                         fbAppSignature = "";
-                        firebaseSyncLabel = "Cloud: Lokal / Off";
+                        firebaseSyncLabel = "Cloud Siap: " + DEFAULT_PROJECT_ID;
                         syncFirebaseModalInputs();
                         renderAllViews();
-                        setNotice("Konfigurasi Firebase dihapus. Menggunakan penyimpanan lokal.", "warn");
+                        setNotice("Konfigurasi Firebase dikembalikan ke bawaan arisan-rt011-rw011.", "success");
                     });
                 }
 
@@ -3870,18 +3674,10 @@
                             var path = document.getElementById("fbNodePathInput").value.trim() || "arisan_rt011_rw011/state_v20";
                             var autoSync = Boolean(document.getElementById("fbAutoSyncCheckbox").checked);
 
-                            var cfg = null;
-                            if (rawCfgText) {
-                                cfg = parseFirebaseConfigInput(rawCfgText);
-                                if (!cfg || (!cfg.apiKey && !cfg.databaseURL && !cfg.projectId)) {
-                                    throw new Error("Isi firebaseConfig dengan apiKey, databaseURL, atau projectId yang valid.");
-                                }
-                                ensureFirebaseApp({ serviceMode: mode, path: path, config: cfg });
-                            }
+                            var cfg = rawCfgText ? parseFirebaseConfigInput(rawCfgText) : Object.assign({}, EMBEDDED_FIREBASE_CONFIG);
+                            ensureFirebaseApp({ serviceMode: mode, path: path, config: cfg });
 
-                            if (!appState.authConfig || typeof appState.authConfig !== "object") {
-                                appState.authConfig = {};
-                            }
+                            if (!appState.authConfig || typeof appState.authConfig !== "object") appState.authConfig = {};
                             appState.authConfig.pengurusUser = pUser;
                             appState.authConfig.pengurusPass = pPass;
 
@@ -3893,17 +3689,13 @@
                             });
 
                             persistState(appState);
-                            firebaseSyncLabel = cfg
-                                ? (mode === "firestore" ? "Firestore Siap" : "RTDB Siap: " + (cfg.projectId || DEFAULT_PROJECT_ID))
-                                : "Cloud: Lokal / Off";
+                            firebaseSyncLabel = mode === "rtdb" ? "RTDB Siap: " + (cfg.projectId || DEFAULT_PROJECT_ID) : "Firestore Siap: " + (cfg.projectId || DEFAULT_PROJECT_ID);
 
                             closeModal("firebaseConfigModal");
                             renderAllViews();
-                            setNotice("Pengaturan akses Pengurus Arisan & Firebase berhasil disimpan.", "success");
+                            setNotice("Pengaturan Firebase & akses Pengurus Arisan berhasil disimpan.", "success");
                         } catch (err) {
-                            if (box) {
-                                box.textContent = "Error: " + err.message;
-                            }
+                            if (box) box.textContent = "Error: " + err.message;
                         }
                     });
                 }
@@ -3912,7 +3704,7 @@
                 if (pullFbBtn) {
                     pullFbBtn.addEventListener("click", function () {
                         if (!requireEditorAction("menarik data dari Firebase")) return;
-                        pullStateFromFirebase(true);
+                        pullStateFromFirebase(true, false);
                     });
                 }
 
@@ -4062,9 +3854,7 @@
                 var modalChecklistEl = document.getElementById("modalParticipantChecklist");
                 if (modalChecklistEl) {
                     modalChecklistEl.addEventListener("change", function (e) {
-                        if (e.target && e.target.hasAttribute("data-month-pick-pid")) {
-                            refreshModalCheckCount();
-                        }
+                        if (e.target && e.target.hasAttribute("data-month-pick-pid")) refreshModalCheckCount();
                     });
                 }
 
@@ -4073,8 +3863,7 @@
                     btnModalCheckAll.addEventListener("click", function () {
                         if (!requireEditorAction("mencentang peserta")) return;
                         var boxes = document.querySelectorAll('#modalParticipantChecklist input[type="checkbox"][data-month-pick-pid]');
-                        var i;
-                        for (i = 0; i < boxes.length; i++) boxes[i].checked = true;
+                        for (var i = 0; i < boxes.length; i++) boxes[i].checked = true;
                         refreshModalCheckCount();
                     });
                 }
@@ -4084,9 +3873,8 @@
                     btnModalCheckFiltered.addEventListener("click", function () {
                         if (!requireEditorAction("mencentang peserta terfilter")) return;
                         var boxes = document.querySelectorAll('#modalParticipantChecklist input[type="checkbox"][data-month-pick-pid]');
-                        var i, matchedAny;
-                        matchedAny = 0;
-                        for (i = 0; i < boxes.length; i++) {
+                        var matchedAny = 0;
+                        for (var i = 0; i < boxes.length; i++) {
                             if (boxes[i].getAttribute("data-is-filtered") === "1") {
                                 boxes[i].checked = true;
                                 matchedAny++;
@@ -4102,8 +3890,7 @@
                     btnModalUncheckAll.addEventListener("click", function () {
                         if (!requireEditorAction("mengosongkan centang peserta")) return;
                         var boxes = document.querySelectorAll('#modalParticipantChecklist input[type="checkbox"][data-month-pick-pid]');
-                        var i;
-                        for (i = 0; i < boxes.length; i++) boxes[i].checked = false;
+                        for (var i = 0; i < boxes.length; i++) boxes[i].checked = false;
                         refreshModalCheckCount();
                     });
                 }
@@ -4116,10 +3903,8 @@
                         var ymVal = document.getElementById("modalMonthPicker").value;
                         var boxes = document.querySelectorAll('#modalParticipantChecklist input[type="checkbox"][data-month-pick-pid]');
                         var selectedMap = {};
-                        var i, pid;
-                        for (i = 0; i < boxes.length; i++) {
-                            pid = boxes[i].getAttribute("data-month-pick-pid");
-                            selectedMap[pid] = boxes[i].checked;
+                        for (var i = 0; i < boxes.length; i++) {
+                            selectedMap[boxes[i].getAttribute("data-month-pick-pid")] = boxes[i].checked;
                         }
                         closeModal("selectParticipantsMonthModal");
                         addMonthByYm(ymVal, selectedMap);
@@ -4131,24 +3916,6 @@
 
                 var btnJson = document.getElementById("exportJsonBtn");
                 if (btnJson) btnJson.addEventListener("click", exportJsonFile);
-
-                var openAuditBtn = document.getElementById("openAuditModalBtn");
-                if (openAuditBtn) {
-                    openAuditBtn.addEventListener("click", function () {
-                        renderAuditLogModal();
-                        openModal("auditHealthModal");
-                    });
-                }
-
-                var clearLogBtn = document.getElementById("clearAuditLogBtn");
-                if (clearLogBtn) {
-                    clearLogBtn.addEventListener("click", function () {
-                        if (!requireEditorAction("menghapus riwayat aktivitas sesi")) return;
-                        saveAuditLogs([]);
-                        renderAuditLogModal();
-                        setNotice("Riwayat aktivitas sesi berhasil dibersihkan.", "success");
-                    });
-                }
 
                 var importBtn = document.getElementById("importJsonBtn");
                 var fileInp = document.getElementById("importJsonFileInput");
@@ -4168,22 +3935,36 @@
                                 var parsed = JSON.parse(String(ev.target.result || ""));
                                 var rawRestored = parseImportedBackupJson(parsed);
                                 var normRestored = normalizeState(rawRestored);
-                                if (!normRestored) {
-                                    throw new Error("Data hasil impor tidak lolos validasi struktur.");
-                                }
-                                if ((!normRestored.authConfig || !normRestored.authConfig.pengurusPass) && appState.authConfig) {
+                                if (!normRestored) throw new Error("Data JSON kosong atau tidak valid.");
+                                if (appState && appState.authConfig) {
                                     normRestored.authConfig = appState.authConfig;
                                 }
                                 appState = normRestored;
-                                migrationStatusLabel = "V20 Impor JSON";
                                 persistState(appState);
                                 renderAllViews();
-                                setNotice("Restore backup JSON berhasil dari file: " + file.name + " (" + appState.participants.length + " peserta, " + appState.meetings.length + " pertemuan).", "success");
+                                setNotice("Restore backup JSON berhasil dari file: " + file.name, "success");
                             } catch (err) {
                                 setNotice("Gagal impor JSON: " + err.message, "error");
                             }
                         };
                         reader.readAsText(file, "utf-8");
+                    });
+                }
+
+                var openAuditBtn = document.getElementById("openAuditModalBtn");
+                if (openAuditBtn) {
+                    openAuditBtn.addEventListener("click", function () {
+                        renderAuditLogModal();
+                        openModal("auditHealthModal");
+                    });
+                }
+
+                var clearLogBtn = document.getElementById("clearAuditLogBtn");
+                if (clearLogBtn) {
+                    clearLogBtn.addEventListener("click", function () {
+                        if (!requireEditorAction("menghapus log aktivitas")) return;
+                        saveAuditLogs([]);
+                        renderAuditLogModal();
                     });
                 }
 
@@ -4243,10 +4024,7 @@
 
                         var bulkBtn = target.closest("[data-col-bulk]");
                         if (bulkBtn) {
-                            setColumnCheckAll(
-                                bulkBtn.getAttribute("data-col-mid"),
-                                bulkBtn.getAttribute("data-col-bulk") === "check"
-                            );
+                            setColumnCheckAll(bulkBtn.getAttribute("data-col-mid"), bulkBtn.getAttribute("data-col-bulk") === "check");
                             return;
                         }
 
@@ -4275,9 +4053,7 @@
                         }
 
                         var delPBtn = target.closest("[data-del-pid]");
-                        if (delPBtn) {
-                            deleteParticipant(delPBtn.getAttribute("data-del-pid"));
-                        }
+                        if (delPBtn) deleteParticipant(delPBtn.getAttribute("data-del-pid"));
                     });
                 }
 
@@ -4323,9 +4099,7 @@
                                 if (refocused) {
                                     refocused.focus();
                                     var len = refocused.value.length;
-                                    try {
-                                        refocused.setSelectionRange(len, len);
-                                    } catch (ignoreErr) {}
+                                    try { refocused.setSelectionRange(len, len); } catch (ignoreErr) {}
                                 }
                             }
                         }
@@ -4333,17 +4107,13 @@
 
                     recipientTable.addEventListener("click", function (e) {
                         var dateBtn = e.target && e.target.closest ? e.target.closest("[data-edit-date]") : null;
-                        if (dateBtn) {
-                            startInlineDateEdit(dateBtn);
-                        }
+                        if (dateBtn) startInlineDateEdit(dateBtn);
                     });
                 }
 
                 document.addEventListener("click", function (e) {
                     var closer = e.target && e.target.closest ? e.target.closest("[data-close-modal]") : null;
-                    if (closer) {
-                        closeModal(closer.getAttribute("data-close-modal"));
-                    }
+                    if (closer) closeModal(closer.getAttribute("data-close-modal"));
                 });
 
                 document.addEventListener("keydown", function (e) {
@@ -4352,15 +4122,22 @@
                         var panel1 = document.getElementById("panelDataPeserta");
                         var toggle1 = document.getElementById("toggleMenuDataPeserta");
                         var searchEl = document.getElementById("searchInput");
-                        if (panel1 && !panel1.classList.contains("is-open") && toggle1) {
-                            toggle1.click();
-                        }
+                        if (panel1 && !panel1.classList.contains("is-open") && toggle1) toggle1.click();
                         if (searchEl) {
                             searchEl.focus();
                             searchEl.select();
                         }
                     }
                 });
+
+                var msgEl = document.getElementById("feedbackMessage");
+                if (msgEl && window.MutationObserver) {
+                    var observer = new MutationObserver(function () {
+                        var txt = msgEl.textContent || "";
+                        if (txt && txt.indexOf("Mode Publik / Lihat Saja:") !== 0) appendAuditLog(txt);
+                    });
+                    observer.observe(msgEl, { childList: true, characterData: true, subtree: true });
+                }
             }
 
             function startApp() {
@@ -4371,12 +4148,9 @@
                 hasBootstrapped = true;
                 try {
                     wireAllEvents();
-                    if (firebaseSettings && firebaseSettings.config) {
-                        firebaseSyncLabel = firebaseSettings.serviceMode === "firestore"
-                            ? "Firestore Siap"
-                            : "RTDB Siap: " + (firebaseSettings.config.projectId || DEFAULT_PROJECT_ID);
-                    }
                     renderAllViews();
+                    // Otomatis menarik data terbaru dari Firebase setiap kali web dibuka atau di-refresh
+                    pullStateFromFirebase(true, true);
                 } catch (err) {
                     appState = createDefaultState();
                     renderAllViews();
