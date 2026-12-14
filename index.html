@@ -250,7 +250,6 @@
             border-left: 1px solid #cbd5e1;
         }
 
-        /* Menu atas tabel (thead) freeze vertikal */
         table.arisan-main-table thead th,
         table.recipient-below-table thead th {
             background-color: #1e293b;
@@ -261,7 +260,6 @@
             z-index: 4;
         }
 
-        /* Kolom # dan Nama Peserta freeze horizontal agar tidak ikut bergeser saat kolom centang digulir */
         table.arisan-main-table th.sticky-col-num,
         table.arisan-main-table td.sticky-col-num {
             position: sticky;
@@ -283,14 +281,12 @@
             box-shadow: 2px 0 4px rgba(15, 23, 42, 0.08);
         }
 
-        /* Pertemuan header sudut kiri atas freeze di kedua sumbu */
         table.arisan-main-table thead th.sticky-col-num,
         table.arisan-main-table thead th.sticky-col-name {
             background-color: #1e293b;
             z-index: 6;
         }
 
-        /* Label kolom kiri pada tabel penerima arisan ikut freeze */
         table.recipient-below-table thead th.sticky-col-rec-label {
             position: sticky;
             left: 0;
@@ -305,7 +301,6 @@
             box-shadow: 2px 0 4px rgba(15, 23, 42, 0.08);
         }
 
-        /* Latar solid pada sel sticky sesuai status baris */
         table.arisan-main-table tbody tr.row-arrears td.sticky-col-num,
         table.arisan-main-table tbody tr.row-arrears td.sticky-col-name {
             background-color: #fffafa;
@@ -906,10 +901,6 @@
                         <label for="loginPassInput">Pass</label>
                         <input type="password" id="loginPassInput" autocomplete="current-password" required placeholder="Masukkan Pass">
                     </div>
-                    <div class="modal-info-box" id="roleCredentialHintBox">
-                        Kredensial default Pengurus Arisan: User <code>pengurusrt011</code> &bull; Pass <code>pengurusrt011</code> (dapat diubah di Pengaturan Firebase &amp; Akses).<br>
-                        Kredensial Admin: User <code>adminadminrt011</code> &bull; Pass <code>adminadminrt011</code>.
-                    </div>
                     <div class="modal-error-box" id="roleLoginErrorBox" style="display: none;" role="alert"></div>
                 </div>
                 <div class="modal-foot">
@@ -936,11 +927,11 @@
                     <div class="cred-grid-2">
                         <div class="form-group">
                             <label for="pengurusUserSettingInput">User Pengurus Arisan</label>
-                            <input type="text" id="pengurusUserSettingInput" placeholder="pengurusrt011">
+                            <input type="text" id="pengurusUserSettingInput" placeholder="User Pengurus">
                         </div>
                         <div class="form-group">
                             <label for="pengurusPassSettingInput">Pass Pengurus Arisan</label>
-                            <input type="text" id="pengurusPassSettingInput" placeholder="pengurusrt011">
+                            <input type="text" id="pengurusPassSettingInput" placeholder="Pass Pengurus">
                         </div>
                     </div>
 
@@ -2151,11 +2142,10 @@
 
                 if (roleBadge) {
                     if (activeRole === "admin") {
-                        roleBadge.textContent = "Role: Admin (" + ADMIN_USER + ")";
+                        roleBadge.textContent = "Role: Admin";
                         roleBadge.className = "status-chip chip-role-active";
                     } else if (activeRole === "pengurus") {
-                        var pUser = (appState.authConfig && appState.authConfig.pengurusUser) || DEFAULT_PENGURUS_USER;
-                        roleBadge.textContent = "Role: Pengurus Arisan (" + pUser + ")";
+                        roleBadge.textContent = "Role: Pengurus Arisan";
                         roleBadge.className = "status-chip chip-role-active";
                     } else {
                         roleBadge.textContent = "Publik / Lihat Saja";
