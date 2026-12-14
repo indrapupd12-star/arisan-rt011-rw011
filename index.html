@@ -216,23 +216,41 @@
             background-color: #ffffff;
             touch-action: pan-x pan-y;
         }
-        .zoomable-table-canvas { display: inline-block; min-width: 100%; }
+        .zoomable-table-canvas {
+            display: block;
+            min-width: 100%;
+        }
 
         table.arisan-main-table,
         table.recipient-below-table {
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
             min-width: 980px;
-            width: 100%;
+            width: max-content;
             font-size: 12px;
+            background-color: #ffffff;
         }
         table.arisan-main-table th,
         table.arisan-main-table td,
         table.recipient-below-table th,
         table.recipient-below-table td {
-            border: 1px solid #cbd5e1;
+            border-right: 1px solid #cbd5e1;
+            border-bottom: 1px solid #cbd5e1;
             padding: 6px 8px;
             vertical-align: middle;
         }
+        table.arisan-main-table thead th,
+        table.recipient-below-table thead th {
+            border-top: 1px solid #1e293b;
+        }
+        table.arisan-main-table th:first-child,
+        table.arisan-main-table td:first-child,
+        table.recipient-below-table th:first-child,
+        table.recipient-below-table td:first-child {
+            border-left: 1px solid #cbd5e1;
+        }
+
+        /* Menu atas tabel (thead) freeze vertikal */
         table.arisan-main-table thead th,
         table.recipient-below-table thead th {
             background-color: #1e293b;
@@ -240,17 +258,81 @@
             font-weight: 700;
             position: sticky;
             top: 0;
-            z-index: 2;
+            z-index: 4;
         }
+
+        /* Kolom # dan Nama Peserta freeze horizontal agar tidak ikut bergeser saat kolom centang digulir */
+        table.arisan-main-table th.sticky-col-num,
+        table.arisan-main-table td.sticky-col-num {
+            position: sticky;
+            left: 0;
+            width: 46px;
+            min-width: 46px;
+            max-width: 46px;
+            z-index: 3;
+            background-color: #ffffff;
+        }
+        table.arisan-main-table th.sticky-col-name,
+        table.arisan-main-table td.sticky-col-name {
+            position: sticky;
+            left: 46px;
+            min-width: 220px;
+            max-width: 280px;
+            z-index: 3;
+            background-color: #ffffff;
+            box-shadow: 2px 0 4px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Pertemuan header sudut kiri atas freeze di kedua sumbu */
+        table.arisan-main-table thead th.sticky-col-num,
+        table.arisan-main-table thead th.sticky-col-name {
+            background-color: #1e293b;
+            z-index: 6;
+        }
+
+        /* Label kolom kiri pada tabel penerima arisan ikut freeze */
+        table.recipient-below-table thead th.sticky-col-rec-label {
+            position: sticky;
+            left: 0;
+            z-index: 6;
+            background-color: #1e293b;
+        }
+        table.recipient-below-table tbody td.rec-label-cell {
+            position: sticky;
+            left: 0;
+            z-index: 3;
+            background-color: #f8fafc;
+            box-shadow: 2px 0 4px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Latar solid pada sel sticky sesuai status baris */
+        table.arisan-main-table tbody tr.row-arrears td.sticky-col-num,
+        table.arisan-main-table tbody tr.row-arrears td.sticky-col-name {
+            background-color: #fffafa;
+        }
+        table.arisan-main-table tbody tr.row-winner-green td.sticky-col-num,
+        table.arisan-main-table tbody tr.row-winner-green td.sticky-col-name {
+            background-color: #f0fdf4;
+        }
+        table.arisan-main-table tbody td.sticky-col-name.cell-winner-green {
+            background-color: #dcfce7;
+        }
+
         table.arisan-main-table tfoot td {
             background-color: #f8fafc;
             font-weight: 700;
             position: sticky;
             bottom: 0;
-            z-index: 2;
+            z-index: 4;
+            border-top: 1px solid #cbd5e1;
         }
-        .foot-row-collected td { background-color: #f0fdf4 !important; }
-        .foot-row-unpaid td { background-color: #fffafa !important; }
+        table.arisan-main-table tfoot td.sticky-foot-left {
+            left: 0;
+            z-index: 5;
+            box-shadow: 2px 0 4px rgba(15, 23, 42, 0.08);
+        }
+        .foot-row-collected td { background-color: #f0fdf4; }
+        .foot-row-unpaid td { background-color: #fffafa; }
 
         .col-left { text-align: left; }
         .col-right { text-align: right; }
@@ -341,8 +423,8 @@
         }
         .row-arrears { background-color: #fffafa; }
         .row-winner-green { background-color: #f0fdf4; }
-        .cell-winner-green { background-color: #dcfce7 !important; }
-        .cell-winner-exact { background-color: #bbf7d0 !important; box-shadow: inset 0 0 0 1px #15803d; }
+        .cell-winner-green { background-color: #dcfce7; }
+        .cell-winner-exact { background-color: #bbf7d0; box-shadow: inset 0 0 0 1px #15803d; }
 
         .editable-text-span {
             cursor: pointer;
@@ -405,6 +487,7 @@
             font-size: 11px;
             color: #0f172a;
             background-color: #f8fafc;
+            min-width: 190px;
         }
         .rec-matched-green {
             background-color: #bbf7d0;
@@ -584,10 +667,9 @@
             .no-print-col,
             .modal-backdrop,
             #roleAuthActionBar { display: none !important; }
-            .table-scroll-box { overflow: visible !important; border: none !important; }
-            .zoomable-table-canvas { transform: none !important; width: auto !important; height: auto !important; }
+            .table-scroll-box { overflow: visible !important; border: none !important; max-height: none !important; }
             table.arisan-main-table,
-            table.recipient-below-table { min-width: 0 !important; width: 100% !important; font-size: 10.5px; }
+            table.recipient-below-table { min-width: 0 !important; width: 100% !important; font-size: 10.5px; zoom: 1 !important; }
             body { background-color: #ffffff; }
             .page-container { padding: 0; }
         }
@@ -655,7 +737,7 @@
                         aria-controls="panelDataPeserta">
                         <span class="accordion-trigger-left">
                             <span>Menu 1: Data &amp; Peserta</span>
-                            <span class="accordion-badge">Cari, Filter, Tambah Peserta &amp; Edit Judul/Tarif</span>
+                            <span class="accordion-badge">Cari, Filter, Copy Link, Tambah Peserta &amp; Edit Judul/Tarif</span>
                         </span>
                         <span class="accordion-arrow">&#9660;</span>
                     </button>
@@ -674,6 +756,7 @@
                             </select>
                         </div>
 
+                        <button type="button" class="ui-btn ui-btn-primary" id="copyTableLinkBtn" title="Salin link halaman agar peserta lain bisa melihat tabel pembayaran">Copy Link Tabel</button>
                         <button type="button" class="ui-btn ui-btn-primary data-editor-write" id="addParticipantBtn">+ Tambah Peserta</button>
                         <button type="button" class="ui-btn data-editor-write" id="editFeeBtn">Edit Tarif Iuran (Rp 30.000)</button>
                         <button type="button" class="ui-btn data-editor-write" id="editHeaderInfoBtn">Edit Judul / Info</button>
@@ -760,7 +843,7 @@
                     <span class="zoom-level-readout" id="zoomLevelLabel">100%</span>
                     <button type="button" class="ui-btn ui-btn-sm" id="zoomResetBtn" title="Kembalikan ke 100%">Reset (100%)</button>
                 </div>
-                <span class="zoom-gesture-hint" id="zoomGestureHint">HP: Cubit 2 jari pada tabel untuk zoom in/out atau geser 1 jari untuk menggulir</span>
+                <span class="zoom-gesture-hint" id="zoomGestureHint">Header &amp; nama peserta terkunci (freeze); geser kolom centang kiri/kanan atau atas/bawah</span>
             </div>
 
             <div class="table-scroll-box" id="paymentTableWrapper">
@@ -1011,7 +1094,7 @@
             <form id="selectParticipantsMonthForm">
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="modalMonthPicker">Bulan Pertemuan (2024-07 s.d. 2032-12)</label>
+                        <label for="modalMonthPicker">Bulan Pertemuan (2024-01 s.d. 2032-12)</label>
                         <select id="modalMonthPicker"></select>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -1187,12 +1270,11 @@
                 var idMonths = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
                 var fullMonths = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
                 var items = [];
-                var year, mIdx, startMonth, mmStr, ymValue, yyStr, displayDate;
+                var year, mIdx, mmStr, ymValue, yyStr, displayDate;
 
                 for (year = 2024; year <= 2032; year++) {
-                    startMonth = year === 2024 ? 6 : 0;
                     yyStr = String(year).slice(-2);
-                    for (mIdx = startMonth; mIdx < 12; mIdx++) {
+                    for (mIdx = 0; mIdx < 12; mIdx++) {
                         mmStr = String(mIdx + 1).padStart(2, "0");
                         ymValue = year + "-" + mmStr;
                         displayDate = "10-" + idMonths[mIdx] + "-" + yyStr;
@@ -1276,7 +1358,7 @@
                     return {
                         id: m && m.id ? String(m.id) : "m_" + (idx + 1),
                         code: m && m.code ? String(m.code) : "P" + (idx + 1),
-                        date: m && m.date ? String(m.date) : "10-Jul-24",
+                        date: m && m.date ? String(m.date) : "10-Jan-24",
                         recipient: m && m.recipient ? String(m.recipient) : ""
                     };
                 });
@@ -2010,6 +2092,46 @@
                 return "https://wa.me/" + digits + "?text=" + encodeURIComponent(text);
             }
 
+            function getShareableTableUrl() {
+                try {
+                    var u = new URL(window.location.href);
+                    u.hash = "";
+                    return u.toString();
+                } catch (e) {
+                    return String(window.location.href || "").split("#")[0];
+                }
+            }
+
+            function legacyExecCopy(text) {
+                try {
+                    var ta = document.createElement("textarea");
+                    ta.value = text;
+                    ta.setAttribute("readonly", "");
+                    ta.style.position = "fixed";
+                    ta.style.top = "-9999px";
+                    ta.style.left = "-9999px";
+                    document.body.appendChild(ta);
+                    ta.select();
+                    ta.setSelectionRange(0, ta.value.length);
+                    var ok = document.execCommand("copy");
+                    document.body.removeChild(ta);
+                    return Boolean(ok);
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            function copyTextWithFallback(text) {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
+                    return navigator.clipboard.writeText(text).then(function () {
+                        return true;
+                    }).catch(function () {
+                        return legacyExecCopy(text);
+                    });
+                }
+                return Promise.resolve(legacyExecCopy(text));
+            }
+
             function openModal(id) {
                 var el = document.getElementById(id);
                 if (el) el.classList.add("is-open");
@@ -2151,7 +2273,7 @@
                 var disabledAttr = editable ? "" : " disabled";
                 matchedNamesList = [];
 
-                var headHtml = "<tr><th class='col-left' style='min-width:190px;'>Penerima Arisan</th>";
+                var headHtml = "<tr><th class='col-left sticky-col-rec-label' style='min-width:190px;'>Penerima Arisan</th>";
 
                 for (j = 0; j < appState.meetings.length; j++) {
                     m = appState.meetings[j];
@@ -2234,13 +2356,7 @@
                 var thead = document.getElementById("paymentThead");
                 var tbody = document.getElementById("paymentTbody");
                 var tfoot = document.getElementById("paymentTfoot");
-                var tableEl = document.getElementById("paymentTable");
                 if (!thead || !tbody || !tfoot) return;
-
-                if (tableEl) {
-                    delete tableEl.dataset.baseWidth;
-                    delete tableEl.dataset.baseHeight;
-                }
 
                 var editable = canEdit();
                 var lockClass = editable ? "" : " is-role-locked";
@@ -2248,8 +2364,8 @@
 
                 var i, j, m;
                 var headHtml = "<tr>" +
-                    "<th style='width:46px;'>#</th>" +
-                    "<th class='col-left' style='min-width:220px;'>Nama Peserta</th>" +
+                    "<th class='sticky-col-num' style='width:46px;'>#</th>" +
+                    "<th class='col-left sticky-col-name' style='min-width:220px;'>Nama Peserta</th>" +
                     "<th class='col-left' style='min-width:125px;'>No. HP / WA</th>";
 
                 for (i = 0; i < appState.meetings.length; i++) {
@@ -2308,8 +2424,8 @@
                         if (sum.hasWon) rowClasses.push("row-winner-green");
 
                         bodyHtml += "<tr class='" + rowClasses.join(" ") + "'>" +
-                            "<td class='text-center font-semibold'>" + filteredRows[r].number + "</td>" +
-                            "<td class='font-semibold" + (sum.hasWon ? " cell-winner-green" : "") + "'>" +
+                            "<td class='text-center font-semibold sticky-col-num'>" + filteredRows[r].number + "</td>" +
+                            "<td class='font-semibold sticky-col-name" + (sum.hasWon ? " cell-winner-green" : "") + "'>" +
                             "<span class='editable-text-span' data-inline-pid='" + escapeAttr(p.id) + "' data-inline-field='name' title='Klik untuk edit nama peserta'>" +
                             escapeHtml(p.name) +
                             "</span>" +
@@ -2366,8 +2482,8 @@
                 }
                 tbody.innerHTML = bodyHtml;
 
-                var collectedRow = "<tr class='foot-row-collected'><td colspan='3' class='text-right'>TERKUMPUL / PERTEMUAN:</td>";
-                var unpaidRow = "<tr class='foot-row-unpaid'><td colspan='3' class='text-right'>BELUM BAYAR / PERTEMUAN:</td>";
+                var collectedRow = "<tr class='foot-row-collected'><td colspan='3' class='text-right sticky-foot-left'>TERKUMPUL / PERTEMUAN:</td>";
+                var unpaidRow = "<tr class='foot-row-unpaid'><td colspan='3' class='text-right sticky-foot-left'>BELUM BAYAR / PERTEMUAN:</td>";
                 var totalCollectedAll = 0;
 
                 for (j = 0; j < appState.meetings.length; j++) {
@@ -2409,42 +2525,17 @@
                 tfoot.innerHTML = collectedRow + unpaidRow;
             }
 
-            function applyZoomToCanvas(canvasEl, scaleVal) {
-                if (!canvasEl) return;
-                var tableEl = canvasEl.querySelector("table");
-                if (tableEl) {
-                    if (!tableEl.dataset.baseWidth || !tableEl.dataset.baseHeight) {
-                        var prevTransform = tableEl.style.transform;
-                        var prevWidth = tableEl.style.width;
-                        tableEl.style.transform = "none";
-                        tableEl.style.width = "auto";
-                        var w = Math.max(980, tableEl.scrollWidth || tableEl.offsetWidth || 980);
-                        var h = Math.max(200, tableEl.scrollHeight || tableEl.offsetHeight || 300);
-                        tableEl.dataset.baseWidth = String(w);
-                        tableEl.dataset.baseHeight = String(h);
-                        tableEl.style.width = prevWidth;
-                        tableEl.style.transform = prevTransform;
-                    }
-                    var naturalWidth = Number(tableEl.dataset.baseWidth) || 980;
-                    var naturalHeight = Number(tableEl.dataset.baseHeight) || 300;
-                    tableEl.style.width = naturalWidth + "px";
-                    tableEl.style.transform = "scale(" + scaleVal + ")";
-                    tableEl.style.transformOrigin = "top left";
-                    canvasEl.style.minWidth = "0";
-                    canvasEl.style.width = Math.round(naturalWidth * scaleVal) + "px";
-                    canvasEl.style.height = Math.round(naturalHeight * scaleVal) + "px";
-                } else {
-                    canvasEl.style.transform = "scale(" + scaleVal + ")";
-                    canvasEl.style.transformOrigin = "top left";
-                }
+            function applyZoomToTable(tableEl, scaleVal) {
+                if (!tableEl) return;
+                tableEl.style.zoom = String(scaleVal);
             }
 
             function updateTableZoom(nextZoom, announce) {
                 var clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(nextZoom) || 1.0));
                 currentZoom = Math.round(clamped * 100) / 100;
 
-                applyZoomToCanvas(document.getElementById("paymentZoomCanvas"), currentZoom);
-                applyZoomToCanvas(document.getElementById("recipientZoomCanvas"), currentZoom);
+                applyZoomToTable(document.getElementById("paymentTable"), currentZoom);
+                applyZoomToTable(document.getElementById("recipientBelowTable"), currentZoom);
 
                 var pct = Math.round(currentZoom * 100) + "%";
                 var labelEl = document.getElementById("zoomLevelLabel");
@@ -2499,11 +2590,6 @@
                 });
 
                 window.addEventListener("resize", function () {
-                    var recTable = document.getElementById("recipientBelowTable");
-                    if (recTable) {
-                        delete recTable.dataset.baseWidth;
-                        delete recTable.dataset.baseHeight;
-                    }
                     updateTableZoom(currentZoom, false);
                 });
             }
@@ -2584,7 +2670,7 @@
             function addMonthByYm(ymValue, customMapOrBoolean) {
                 if (!requireEditorAction("menambah bulan pertemuan", true)) return;
                 var foundOpt = MONTH_OPTIONS.find(function (item) { return item.ym === ymValue; });
-                var dateText = foundOpt ? foundOpt.displayDate : (ymValue || "10-Jul-24");
+                var dateText = foundOpt ? foundOpt.displayDate : (ymValue || "10-Jan-24");
                 var nextIdx = appState.meetings.length + 1;
                 var newMid = "m_" + appState.nextMeetingSeq;
                 appState.nextMeetingSeq++;
@@ -2623,7 +2709,7 @@
                 if (!requireEditorAction("menambah bulan pertemuan", true)) return;
                 var ymSel = document.getElementById("monthSelect");
                 var modeSel = document.getElementById("bulkCheckMode");
-                var ymVal = ymSel ? ymSel.value : "2024-07";
+                var ymVal = ymSel ? ymSel.value : "2024-01";
                 var modeVal = modeSel ? modeSel.value : "all";
 
                 if (modeVal === "custom") {
@@ -3119,7 +3205,7 @@
                         return {
                             id: m.id ? String(m.id) : "p" + (idx + 1),
                             code: "P" + (idx + 1),
-                            date: m.tanggal ? String(m.tanggal) : "10-Jul-24",
+                            date: m.tanggal ? String(m.tanggal) : "10-Jan-24",
                             recipient: m.penerimaArisan ? String(m.penerimaArisan) : ""
                         };
                     });
@@ -3295,6 +3381,20 @@
                     filterSel.addEventListener("change", function () {
                         uiFilter.status = filterSel.value;
                         renderAllViews();
+                    });
+                }
+
+                var copyTableLinkBtn = document.getElementById("copyTableLinkBtn");
+                if (copyTableLinkBtn) {
+                    copyTableLinkBtn.addEventListener("click", function () {
+                        var shareUrl = getShareableTableUrl();
+                        copyTextWithFallback(shareUrl).then(function (copied) {
+                            if (copied) {
+                                setNotice("Link tabel pembayaran berhasil disalin: " + shareUrl, "success");
+                            } else {
+                                setNotice("Gagal menyalin otomatis. Salin manual link ini: " + shareUrl, "warn");
+                            }
+                        });
                     });
                 }
 
