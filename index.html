@@ -12,7 +12,14 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <!-- html2canvas untuk mengekspor tabel arisan & penerima ke file gambar .jpg -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <style>
+        @page {
+            size: landscape;
+            margin: 8mm;
+        }
+
         html,
         body {
             margin: 0;
@@ -1078,10 +1085,20 @@
             #roleAuthActionBar {
                 display: none !important;
             }
+            .table-scroll-box {
+                overflow: visible !important;
+                border: none !important;
+            }
             .zoomable-table-canvas {
                 transform: none !important;
-                width: 100% !important;
+                width: auto !important;
                 height: auto !important;
+            }
+            table.arisan-main-table,
+            table.recipient-below-table {
+                min-width: 0 !important;
+                width: 100% !important;
+                font-size: 10.5px;
             }
             body {
                 background-color: #ffffff;
@@ -1219,7 +1236,7 @@
                         aria-controls="panelEksporReset">
                         <span class="accordion-trigger-left">
                             <span>Menu 3: Firebase Cloud, Akses, Ekspor &amp; Reset</span>
-                            <span class="accordion-badge">Firestore/RTDB Auto-Load, Kredensial Pengurus, CSV, JSON, PDF &amp; Reset</span>
+                            <span class="accordion-badge">Firestore/RTDB Auto-Load, CSV, JSON, JPG, PDF &amp; Reset</span>
                         </span>
                         <span class="accordion-arrow">&#9660;</span>
                     </button>
@@ -1229,6 +1246,7 @@
                         <button type="button" class="ui-btn ui-btn-success data-editor-write" id="pushFirebaseBtn">Simpan / Push Firebase</button>
                         <button type="button" class="ui-btn ui-btn-success data-editor-write" id="exportCsvBtn">Download CSV</button>
                         <button type="button" class="ui-btn ui-btn-primary data-editor-write" id="exportJsonBtn">Download JSON</button>
+                        <button type="button" class="ui-btn ui-btn-primary data-editor-write" id="exportJpgBtn">Download JPG</button>
                         <button type="button" class="ui-btn data-editor-write" id="importJsonBtn">Restore / Impor JSON</button>
                         <button type="button" class="ui-btn ui-btn-amber" id="openAuditModalBtn">Riwayat &amp; Cek Data</button>
                         <button type="button" class="ui-btn data-editor-write" id="printPdfBtn">Cetak / PDF</button>
@@ -1596,7 +1614,6 @@
                 measurementId: "G-M4VTKJDD7P"
             };
 
-            var DEFAULT_RTDB_URL = EMBEDDED_FIREBASE_CONFIG.databaseURL;
             var DEFAULT_PROJECT_ID = EMBEDDED_FIREBASE_CONFIG.projectId;
 
             var LEGACY_KEYS = [
@@ -2077,7 +2094,6 @@
                             }
                             return null;
                         }
-                        // Pertahankan kredensial pengurus lokal jika cloud belum menyimpannya
                         if (!rawDoc.state || !rawDoc.state.authConfig) {
                             if (appState && appState.authConfig) {
                                 norm.authConfig = appState.authConfig;
@@ -3354,6 +3370,59 @@
                 }
             }
 
+            function exportJpgReport() {
+                if (!requireEditorAction("mengunduh gambar JPG")) return;
+                if (typeof window.html2canvas !== "function") {
+                    setNotice("Pustaka html2canvas belum termuat. Periksa koneksi internet untuk memuat CDN.", "error");
+                    return;
+                }
+
+                var targetEl = document.getElementById("mainTablesFlow");
+                if (!targetEl) return;
+
+                var prevZoom = currentZoom;
+                var zoomToolbar = document.getElementById("tableZoomToolbar");
+                var prevToolbarDisplay = zoomToolbar ? zoomToolbar.style.display : "";
+
+                setNotice("Menyiapkan gambar JPG tabel arisan...", "warn");
+                if (prevZoom !== 1.0) {
+                    updateTableZoom(1.0, false);
+                }
+                if (zoomToolbar) {
+                    zoomToolbar.style.display = "none";
+                }
+
+                window.html2canvas(targetEl, {
+                    scale: 2,
+                    backgroundColor: "#f1f5f9",
+                    useCORS: true,
+                    logging: false,
+                    onclone: function (clonedDoc) {
+                        var noPrintEls = clonedDoc.querySelectorAll(".no-print-col, .mtg-mini-btns");
+                        noPrintEls.forEach(function (el) {
+                            el.style.display = "none";
+                        });
+                    }
+                }).then(function (canvas) {
+                    if (zoomToolbar) zoomToolbar.style.display = prevToolbarDisplay;
+                    if (prevZoom !== 1.0) updateTableZoom(prevZoom, false);
+
+                    var jpgDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+                    var link = document.createElement("a");
+                    var fname = "arisan_rt011_rw011_" + getFileDateStamp() + ".jpg";
+                    link.href = jpgDataUrl;
+                    link.download = fname;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setNotice("Unduhan JPG berhasil: " + fname, "success");
+                }).catch(function (err) {
+                    if (zoomToolbar) zoomToolbar.style.display = prevToolbarDisplay;
+                    if (prevZoom !== 1.0) updateTableZoom(prevZoom, false);
+                    setNotice("Gagal membuat file JPG: " + err.message, "error");
+                });
+            }
+
             function loadAuditLogs() {
                 try {
                     var raw = window.localStorage ? window.localStorage.getItem(AUDIT_LOG_KEY) : null;
@@ -3917,6 +3986,9 @@
                 var btnJson = document.getElementById("exportJsonBtn");
                 if (btnJson) btnJson.addEventListener("click", exportJsonFile);
 
+                var btnJpg = document.getElementById("exportJpgBtn");
+                if (btnJpg) btnJpg.addEventListener("click", exportJpgReport);
+
                 var importBtn = document.getElementById("importJsonBtn");
                 var fileInp = document.getElementById("importJsonFileInput");
                 if (importBtn && fileInp) {
@@ -3972,7 +4044,7 @@
                 if (btnPrint) {
                     btnPrint.addEventListener("click", function () {
                         if (!requireEditorAction("mencetak atau menyimpan PDF")) return;
-                        setNotice("Menyiapkan tampilan Cetak / PDF...", "success");
+                        setNotice("Menyiapkan tampilan Cetak / PDF (Landscape)...", "success");
                         window.print();
                     });
                 }
@@ -4149,7 +4221,6 @@
                 try {
                     wireAllEvents();
                     renderAllViews();
-                    // Otomatis menarik data terbaru dari Firebase setiap kali web dibuka atau di-refresh
                     pullStateFromFirebase(true, true);
                 } catch (err) {
                     appState = createDefaultState();
