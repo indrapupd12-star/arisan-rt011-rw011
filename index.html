@@ -4,437 +4,174 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ARISAN RT 011 RW 011</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Firebase SDK (Compat CDN) agar bisa langsung di-host di GitHub Pages / Firebase Hosting tanpa build step -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <!-- html2canvas untuk mengekspor tabel arisan & penerima ke file gambar .jpg -->
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <style>
-        @page {
-            size: landscape;
-            margin: 8mm;
-        }
-
-        html,
+        *, *::before, *::after { box-sizing: border-box; }
         body {
             margin: 0;
-            padding: 0;
-            display: block;
-            width: 100%;
-            height: auto;
-            min-height: 100vh;
-            overflow-x: auto;
-            overflow-y: visible;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #f1f5f9;
             color: #0f172a;
-            font-family: "Inter", Arial, Helvetica, sans-serif;
-            font-size: 13px;
-            line-height: 1.45;
-            box-sizing: border-box;
         }
-
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-        }
-
         .page-container {
-            display: block;
-            width: 100%;
-            max-width: 100%;
-            height: auto;
-            overflow: visible;
-            padding: 14px;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 16px;
         }
-
         .card-surface {
-            display: block;
-            width: 100%;
-            height: auto;
-            overflow: visible;
             background-color: #ffffff;
             border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 14px 16px;
-            margin-bottom: 12px;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
         }
-
         .top-header-row {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
-            gap: 10px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #e2e8f0;
+            gap: 12px;
+            margin-bottom: 14px;
         }
-
         .header-title {
             margin: 0;
-            font-size: 19px;
-            font-weight: 700;
+            font-size: 20px;
+            font-weight: 800;
             color: #0f172a;
-            letter-spacing: 0.2px;
         }
-
         .header-subtitle {
-            margin: 2px 0 0 0;
+            margin: 4px 0 0;
             font-size: 12px;
             color: #475569;
         }
-
         .header-status-group {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             gap: 8px;
         }
-
         .status-chip {
             display: inline-flex;
             align-items: center;
-            height: 30px;
-            padding: 0 11px;
+            padding: 4px 10px;
             border-radius: 9999px;
             font-size: 11px;
             font-weight: 700;
-            white-space: nowrap;
+            border: 1px solid transparent;
         }
+        .chip-readonly { background-color: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+        .chip-role-active { background-color: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
+        .chip-storage { background-color: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+        .chip-lunas { background-color: #dcfce7; color: #166534; border-color: #86efac; }
+        .chip-tunggakan { background-color: #fee2e2; color: #991b1b; border-color: #fca5a5; }
 
-        .chip-storage {
-            background-color: #eff6ff;
-            border: 1px solid #93c5fd;
-            color: #1e40af;
+        .ui-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 32px;
+            padding: 0 12px;
+            border-radius: 6px;
+            border: 1px solid #94a3b8;
+            background-color: #ffffff;
+            color: #0f172a;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.15s ease, opacity 0.15s ease;
         }
-
-        .chip-lunas {
-            background-color: #dcfce7;
-            border: 1px solid #4ade80;
-            color: #166534;
-        }
-
-        .chip-tunggakan {
-            background-color: #fee2e2;
-            border: 1px solid #f87171;
-            color: #991b1b;
-        }
-
-        .chip-readonly {
-            background-color: #fef3c7;
-            border: 1px solid #f59e0b;
-            color: #92400e;
-        }
-
-        .chip-role-active {
-            background-color: #dcfce7;
-            border: 1px solid #16a34a;
-            color: #14532d;
+        .ui-btn:hover:not(:disabled):not(.is-disabled) { background-color: #f8fafc; }
+        .ui-btn-sm { height: 26px; padding: 0 8px; font-size: 11px; }
+        .ui-btn-primary { background-color: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+        .ui-btn-primary:hover:not(:disabled) { background-color: #1d4ed8; }
+        .ui-btn-success { background-color: #16a34a; border-color: #15803d; color: #ffffff; }
+        .ui-btn-success:hover:not(:disabled) { background-color: #15803d; }
+        .ui-btn-amber { background-color: #d97706; border-color: #b45309; color: #ffffff; }
+        .ui-btn-amber:hover:not(:disabled) { background-color: #b45309; }
+        .ui-btn-danger { background-color: #dc2626; border-color: #b91c1c; color: #ffffff; }
+        .ui-btn-danger:hover:not(:disabled) { background-color: #b91c1c; }
+        .ui-btn-pengurus { background-color: #0f766e; border-color: #115e59; color: #ffffff; }
+        .ui-btn-pengurus:hover:not(:disabled) { background-color: #115e59; }
+        .ui-btn-admin { background-color: #1e293b; border-color: #0f172a; color: #ffffff; }
+        .ui-btn-admin:hover:not(:disabled) { background-color: #0f172a; }
+        .ui-btn-wa { background-color: #15803d; border-color: #166534; color: #ffffff; }
+        .ui-btn.is-disabled, .ui-btn:disabled, .is-role-locked {
+            opacity: 0.55;
+            cursor: not-allowed;
         }
 
         .summary-grid-4 {
             display: grid;
-            grid-template-columns: repeat(4, minmax(170px, 1fr));
-            gap: 10px;
-            margin-top: 12px;
+            grid-template-columns: repeat(4, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
         }
-
         @media (max-width: 900px) {
-            .summary-grid-4 {
-                grid-template-columns: repeat(2, minmax(150px, 1fr));
-            }
+            .summary-grid-4 { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
         }
-
         @media (max-width: 520px) {
-            .summary-grid-4 {
-                grid-template-columns: 1fr;
-            }
+            .summary-grid-4 { grid-template-columns: 1fr; }
         }
-
         .summary-box {
-            background-color: #f8fafc;
             border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 10px 12px;
-        }
-
-        .summary-box.box-alert {
-            background-color: #fef2f2;
-            border-color: #fca5a5;
-        }
-
-        .summary-box.box-ok {
-            background-color: #f0fdf4;
-            border-color: #86efac;
-        }
-
-        .summary-label {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: #475569;
-            letter-spacing: 0.3px;
-        }
-
-        .summary-box.box-alert .summary-label {
-            color: #991b1b;
-        }
-
-        .summary-box.box-ok .summary-label {
-            color: #166534;
-        }
-
-        .summary-value {
-            font-size: 17px;
-            font-weight: 700;
-            color: #0f172a;
-            margin-top: 3px;
-        }
-
-        .summary-box.box-alert .summary-value {
-            color: #b91c1c;
-        }
-
-        .summary-box.box-ok .summary-value {
-            color: #15803d;
-        }
-
-        .summary-meta {
-            font-size: 11px;
-            color: #64748b;
-            margin-top: 2px;
-        }
-
-        .accordion-menu-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid #e2e8f0;
-        }
-
-        .accordion-group {
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
+            border-radius: 10px;
+            padding: 12px;
             background-color: #f8fafc;
-            overflow: hidden;
         }
+        .summary-box.box-alert { background-color: #fef2f2; border-color: #fecaca; }
+        .summary-box.box-ok { background-color: #f0fdf4; border-color: #bbf7d0; }
+        .summary-label { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; }
+        .summary-value { font-size: 20px; font-weight: 800; color: #0f172a; margin: 4px 0; }
+        .summary-meta { font-size: 11px; color: #64748b; }
 
+        .accordion-menu-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+        .accordion-group { border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; background-color: #f8fafc; }
         .accordion-trigger {
             width: 100%;
-            padding: 9px 12px;
-            background-color: #f1f5f9;
-            border: none;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            cursor: pointer;
-            font-size: 12px;
+            padding: 10px 14px;
+            background-color: #f1f5f9;
+            border: none;
+            font-size: 13px;
             font-weight: 700;
             color: #0f172a;
+            cursor: pointer;
             text-align: left;
-            transition: background-color 0.15s ease;
         }
-
-        .accordion-trigger:hover {
-            background-color: #e2e8f0;
-        }
-
-        .accordion-trigger[aria-expanded="true"] {
-            background-color: #dbeafe;
-            color: #1e3a8a;
-            border-bottom: 1px solid #bfdbfe;
-        }
-
-        .accordion-trigger-left {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
+        .accordion-trigger-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .accordion-badge {
-            font-size: 10px;
-            font-weight: 700;
-            padding: 2px 7px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #475569;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            padding: 2px 8px;
             border-radius: 9999px;
-            background-color: #ffffff;
-            border: 1px solid #94a3b8;
-            color: #334155;
         }
-
-        .accordion-arrow {
-            font-size: 12px;
-            font-weight: 700;
-            color: #334155;
-            transition: transform 0.15s ease;
-        }
-
-        .accordion-trigger[aria-expanded="true"] .accordion-arrow {
-            transform: rotate(180deg);
-        }
-
         .accordion-panel {
-            display: none;
-            padding: 10px 12px;
+            padding: 12px 14px;
             background-color: #ffffff;
-        }
-
-        .accordion-panel.is-open {
-            display: flex;
+            border-top: 1px solid #e2e8f0;
+            display: none;
             flex-wrap: wrap;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
         }
+        .accordion-panel.is-open { display: flex; }
 
-        .field-inline {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .field-inline label {
-            font-size: 12px;
-            font-weight: 600;
-            color: #334155;
-            white-space: nowrap;
-        }
-
-        .ctrl-input,
-        .ctrl-select {
+        .field-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+        .ctrl-input, .ctrl-select {
             height: 32px;
-            padding: 4px 9px;
+            padding: 4px 8px;
             border: 1px solid #94a3b8;
             border-radius: 6px;
+            font-size: 12px;
             background-color: #ffffff;
             color: #0f172a;
-            font-size: 12px;
-        }
-
-        .ctrl-input {
-            min-width: 175px;
-        }
-
-        .ui-btn {
-            height: 32px;
-            padding: 0 11px;
-            border: 1px solid #64748b;
-            border-radius: 6px;
-            background-color: #ffffff;
-            color: #0f172a;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            text-decoration: none;
-            white-space: nowrap;
-            transition: background-color 0.12s ease;
-        }
-
-        .ui-btn:hover:not(:disabled):not(.is-role-locked) {
-            background-color: #e2e8f0;
-        }
-
-        .ui-btn-primary {
-            background-color: #1d4ed8;
-            border-color: #1e40af;
-            color: #ffffff;
-        }
-
-        .ui-btn-primary:hover:not(:disabled):not(.is-role-locked) {
-            background-color: #1e40af;
-        }
-
-        .ui-btn-success {
-            background-color: #15803d;
-            border-color: #166534;
-            color: #ffffff;
-        }
-
-        .ui-btn-success:hover:not(:disabled):not(.is-role-locked) {
-            background-color: #166534;
-        }
-
-        .ui-btn-danger {
-            background-color: #b91c1c;
-            border-color: #991b1b;
-            color: #ffffff;
-        }
-
-        .ui-btn-danger:hover:not(:disabled):not(.is-role-locked) {
-            background-color: #991b1b;
-        }
-
-        .ui-btn-amber {
-            background-color: #b45309;
-            border-color: #92400e;
-            color: #ffffff;
-        }
-
-        .ui-btn-amber:hover:not(:disabled):not(.is-role-locked) {
-            background-color: #92400e;
-        }
-
-        .ui-btn-pengurus {
-            background-color: #0f766e;
-            border-color: #115e59;
-            color: #ffffff;
-        }
-
-        .ui-btn-pengurus:hover {
-            background-color: #115e59;
-        }
-
-        .ui-btn-admin {
-            background-color: #0f172a;
-            border-color: #0f172a;
-            color: #ffffff;
-        }
-
-        .ui-btn-admin:hover {
-            background-color: #1e293b;
-        }
-
-        .ui-btn-sm {
-            height: 24px;
-            padding: 0 7px;
-            font-size: 11px;
-            border-radius: 5px;
-        }
-
-        .ui-btn-wa {
-            height: 24px;
-            padding: 0 7px;
-            font-size: 11px;
-            border-radius: 5px;
-            background-color: #16a34a;
-            border-color: #15803d;
-            color: #ffffff;
-        }
-
-        .ui-btn-wa:hover:not(.is-disabled):not(.is-role-locked) {
-            background-color: #15803d;
-        }
-
-        .ui-btn-wa.is-disabled,
-        .ui-btn.is-role-locked,
-        .ui-btn:disabled {
-            background-color: #e2e8f0;
-            border-color: #cbd5e1;
-            color: #64748b;
-            cursor: not-allowed;
-            opacity: 0.65;
-            pointer-events: none;
         }
 
         .notice-strip {
@@ -443,376 +180,217 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            margin-top: 10px;
-            padding: 8px 11px;
-            border-radius: 7px;
-            background-color: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1e3a8a;
+            padding: 9px 12px;
+            border-radius: 8px;
             font-size: 12px;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            color: #1e293b;
         }
+        .notice-strip.is-success { background-color: #f0fdf4; border-color: #86efac; color: #166534; }
+        .notice-strip.is-warn { background-color: #fffbeb; border-color: #fcd34d; color: #92400e; }
+        .notice-strip.is-error { background-color: #fef2f2; border-color: #fca5a5; color: #991b1b; }
 
-        .notice-strip.is-error {
-            background-color: #fef2f2;
-            border-color: #fecaca;
-            color: #991b1b;
-        }
-
-        .notice-strip.is-success {
-            background-color: #f0fdf4;
-            border-color: #bbf7d0;
-            color: #166534;
-        }
-
-        .notice-strip.is-warn {
-            background-color: #fffbeb;
-            border-color: #fde68a;
-            color: #92400e;
-        }
-
+        .tables-flow-wrapper { display: flex; flex-direction: column; gap: 14px; }
         .table-zoom-toolbar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            margin-bottom: 8px;
-            padding: 8px 10px;
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-        }
-
-        .zoom-btn-cluster {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .zoom-level-readout {
-            display: inline-flex;
-            align-items: center;
-            height: 28px;
-            padding: 0 9px;
-            border-radius: 6px;
-            background-color: #e2e8f0;
-            color: #0f172a;
-            font-size: 11px;
-            font-weight: 700;
-            min-width: 56px;
-            justify-content: center;
-        }
-
-        .zoom-gesture-hint {
-            font-size: 11px;
-            color: #475569;
-        }
-
-        .tables-flow-wrapper {
-            display: block;
-            width: 100%;
-            height: auto;
-            overflow: visible;
-        }
-
-        .table-scroll-box {
-            display: block;
-            width: 100%;
-            height: auto;
-            overflow-x: auto;
-            overflow-y: visible;
             background-color: #ffffff;
             border: 1px solid #cbd5e1;
             border-radius: 10px;
-            position: relative;
-            -webkit-overflow-scrolling: touch;
+            padding: 8px 12px;
+        }
+        .zoom-btn-cluster { display: inline-flex; align-items: center; gap: 6px; }
+        .zoom-level-readout { font-size: 12px; font-weight: 800; min-width: 46px; text-align: center; }
+        .zoom-gesture-hint { font-size: 11px; color: #64748b; }
+
+        .table-scroll-box {
+            overflow: auto;
+            max-height: 70vh;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background-color: #ffffff;
             touch-action: pan-x pan-y;
         }
+        .zoomable-table-canvas { display: inline-block; min-width: 100%; }
 
-        .zoomable-table-canvas {
-            display: block;
-            transform-origin: top left;
-            transition: transform 0.06s ease-out;
-            will-change: transform;
-        }
-
-        table.arisan-main-table {
-            display: table;
-            width: 100%;
-            min-width: 980px;
+        table.arisan-main-table,
+        table.recipient-below-table {
             border-collapse: collapse;
+            min-width: 980px;
+            width: 100%;
             font-size: 12px;
         }
-
         table.arisan-main-table th,
-        table.arisan-main-table td {
+        table.arisan-main-table td,
+        table.recipient-below-table th,
+        table.recipient-below-table td {
             border: 1px solid #cbd5e1;
             padding: 6px 8px;
             vertical-align: middle;
         }
-
-        table.arisan-main-table thead th {
+        table.arisan-main-table thead th,
+        table.recipient-below-table thead th {
             background-color: #1e293b;
             color: #ffffff;
             font-weight: 700;
-            text-align: center;
-            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 2;
         }
-
-        table.arisan-main-table thead th.col-left {
-            text-align: left;
-        }
-
-        table.arisan-main-table thead th.col-right {
-            text-align: right;
-        }
-
-        .mtg-header-cell {
-            min-width: 112px;
-        }
-
-        .mtg-title-line {
-            display: block;
-            font-size: 12px;
+        table.arisan-main-table tfoot td {
+            background-color: #f8fafc;
             font-weight: 700;
-            color: #f8fafc;
+            position: sticky;
+            bottom: 0;
+            z-index: 2;
         }
+        .foot-row-collected td { background-color: #f0fdf4 !important; }
 
-        .mtg-date-line {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            margin-top: 3px;
-        }
+        .col-left { text-align: left; }
+        .col-right { text-align: right; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .font-semibold { font-weight: 600; }
+        .text-danger-bold { color: #b91c1c; font-weight: 700; }
+        .text-success-bold { color: #15803d; font-weight: 700; }
+        .inline-flex { display: inline-flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-1 { gap: 4px; }
+        .gap-2 { gap: 8px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-3 { margin-bottom: 12px; }
+        .mt-0 { margin-top: 0; }
+        .m-0 { margin: 0; }
+        .py-2 { padding-top: 8px; padding-bottom: 8px; }
+        .py-4 { padding-top: 16px; padding-bottom: 16px; }
+        .cursor-pointer { cursor: pointer; }
+        .font-medium { font-weight: 500; }
+        .text-xs { font-size: 12px; }
+        .text-sm { font-size: 14px; }
+        .text-slate-500 { color: #64748b; }
+        .text-slate-600 { color: #475569; }
+        .text-slate-700 { color: #334155; }
+        .text-slate-800 { color: #1e293b; }
+        .text-slate-900 { color: #0f172a; }
+        .leading-relaxed { line-height: 1.55; }
 
+        .mtg-header-cell { text-align: center; min-width: 105px; }
+        .mtg-title-line { display: block; font-size: 12px; font-weight: 800; }
+        .mtg-date-line { margin-top: 3px; }
         .date-pill-btn {
-            cursor: pointer;
-            padding: 1px 5px;
-            border-radius: 4px;
-            background-color: #334155;
-            color: #fde68a;
-            font-size: 11px;
-            font-weight: 700;
-            border: none;
-        }
-
-        .date-pill-btn:hover:not(.is-role-locked) {
-            background-color: #475569;
-            outline: 1px dashed #fde68a;
-        }
-
-        .date-pill-btn.is-role-locked {
-            cursor: not-allowed;
-            opacity: 0.75;
-        }
-
-        .mtg-mini-btns {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 3px;
-            margin-top: 4px;
-        }
-
-        .mtg-mini-btn {
-            border: 1px solid #94a3b8;
             background-color: #334155;
             color: #ffffff;
-            border-radius: 4px;
-            font-size: 10px;
-            font-weight: 700;
-            line-height: 1.2;
-            padding: 2px 5px;
+            border: 1px solid #64748b;
+            border-radius: 9999px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 600;
             cursor: pointer;
         }
-
-        .mtg-mini-btn.btn-check-all:hover:not(:disabled):not(.is-role-locked) {
-            background-color: #15803d;
-            border-color: #4ade80;
+        .date-pill-btn:hover { background-color: #475569; }
+        .mtg-mini-btns {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 5px;
         }
-
-        .mtg-mini-btn.btn-uncheck-all:hover:not(:disabled):not(.is-role-locked) {
-            background-color: #b91c1c;
-            border-color: #f87171;
+        .mtg-mini-btn {
+            border: none;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #ffffff;
         }
+        .btn-check-all { background-color: #16a34a; }
+        .btn-uncheck-all { background-color: #64748b; }
+        .btn-del-col { background-color: #dc2626; }
 
-        .mtg-mini-btn.btn-del-col:hover:not(:disabled):not(.is-role-locked) {
-            background-color: #b45309;
-            border-color: #fbbf24;
+        .pay-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #16a34a;
+            vertical-align: middle;
         }
-
-        .mtg-mini-btn:disabled,
-        .mtg-mini-btn.is-role-locked {
-            opacity: 0.45;
-            cursor: not-allowed;
-            pointer-events: none;
+        .badge-lunas {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background-color: #dcfce7;
+            color: #166534;
+            font-size: 10px;
+            font-weight: 800;
         }
+        .badge-belum-lunas {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background-color: #fee2e2;
+            color: #991b1b;
+            font-size: 10px;
+            font-weight: 800;
+        }
+        .row-arrears { background-color: #fffafa; }
+        .row-winner-green { background-color: #f0fdf4; }
+        .cell-winner-green { background-color: #dcfce7 !important; }
+        .cell-winner-exact { background-color: #bbf7d0 !important; box-shadow: inset 0 0 0 1px #15803d; }
 
-        .inline-edit-input {
+        .editable-text-span {
+            cursor: pointer;
+            border-bottom: 1px dashed #94a3b8;
+            padding-bottom: 1px;
+        }
+        .editable-text-span:hover {
+            color: #1d4ed8;
+            border-bottom-color: #1d4ed8;
+        }
+        .inline-edit-input,
+        .inline-date-edit-input {
             width: 100%;
-            min-width: 95px;
+            min-width: 90px;
             height: 24px;
             padding: 2px 6px;
             border: 1px solid #2563eb;
             border-radius: 4px;
-            background-color: #ffffff;
-            color: #0f172a;
-            font-size: 12px;
-        }
-
-        .inline-date-edit-input {
-            width: 96px;
-            height: 22px;
-            padding: 1px 5px;
-            border: 1px solid #38bdf8;
-            border-radius: 4px;
-            background-color: #ffffff;
-            color: #0f172a;
             font-size: 11px;
             font-weight: 700;
-            text-align: center;
-        }
-
-        .editable-text-span {
-            cursor: pointer;
-            padding: 2px 4px;
-            border-radius: 4px;
-            display: inline-block;
-        }
-
-        .editable-text-span:hover:not(.is-role-locked) {
-            background-color: #dbeafe;
-            outline: 1px dashed #2563eb;
-        }
-
-        .editable-text-span.is-role-locked {
-            cursor: default;
-        }
-
-        table.arisan-main-table tbody tr {
+            color: #0f172a;
             background-color: #ffffff;
-        }
-
-        table.arisan-main-table tbody tr:nth-child(even) {
-            background-color: #f8fafc;
-        }
-
-        table.arisan-main-table tbody tr.row-arrears {
-            background-color: #fff5f5;
-        }
-
-        table.arisan-main-table tbody tr:hover {
-            background-color: #eef2ff;
-        }
-
-        table.arisan-main-table tbody td.cell-winner-green,
-        table.arisan-main-table tbody tr.row-winner-green td {
-            background-color: #dcfce7;
-        }
-
-        table.arisan-main-table tbody td.cell-winner-exact {
-            background-color: #bbf7d0;
-            border-color: #16a34a;
-            box-shadow: inset 0 0 0 1px #15803d;
         }
 
         .winner-badge-green {
             display: inline-block;
-            margin-left: 5px;
+            margin-left: 6px;
             padding: 1px 6px;
             border-radius: 9999px;
             background-color: #15803d;
             color: #ffffff;
-            font-size: 10px;
-            font-weight: 700;
+            font-size: 9px;
+            font-weight: 800;
             vertical-align: middle;
         }
-
         .winner-cell-tag {
             display: block;
-            margin-top: 2px;
-            padding: 1px 4px;
-            border-radius: 4px;
-            background-color: #15803d;
-            color: #ffffff;
+            margin-top: 3px;
             font-size: 9px;
-            font-weight: 700;
-            line-height: 1.2;
-        }
-
-        .pay-checkbox {
-            width: 17px;
-            height: 17px;
-            cursor: pointer;
-            accent-color: #15803d;
-            vertical-align: middle;
-        }
-
-        .pay-checkbox:disabled {
-            cursor: not-allowed;
-            opacity: 0.6;
-        }
-
-        .badge-lunas {
-            display: inline-block;
-            padding: 2px 7px;
-            border-radius: 9999px;
-            background-color: #dcfce7;
-            border: 1px solid #4ade80;
-            color: #166534;
-            font-size: 10px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .badge-belum-lunas {
-            display: inline-block;
-            padding: 2px 7px;
-            border-radius: 9999px;
-            background-color: #fee2e2;
-            border: 1px solid #f87171;
-            color: #991b1b;
-            font-size: 10px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .text-danger-bold {
-            color: #b91c1c;
-            font-weight: 700;
-        }
-
-        .text-success-bold {
-            color: #15803d;
-            font-weight: 700;
-        }
-
-        table.arisan-main-table tfoot td {
-            background-color: #e2e8f0;
-            color: #0f172a;
-            font-weight: 700;
-            border-top: 2px solid #64748b;
-        }
-
-        table.arisan-main-table tfoot tr.foot-row-collected td {
-            background-color: #f1f5f9;
-            font-weight: 600;
+            font-weight: 800;
+            color: #14532d;
         }
 
         .recipient-below-section {
-            display: block;
-            width: 100%;
-            height: auto;
-            overflow: visible;
-            margin-top: 12px;
             background-color: #ffffff;
-            border: 1px solid #93c5fd;
-            border-radius: 10px;
-            padding: 14px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
         }
-
         .recipient-header-bar {
             display: flex;
             flex-wrap: wrap;
@@ -821,55 +399,23 @@
             gap: 8px;
             margin-bottom: 10px;
         }
-
-        table.recipient-below-table {
-            display: table;
-            width: 100%;
-            min-width: 980px;
-            border-collapse: collapse;
-            font-size: 12px;
-            background-color: #eff6ff;
+        .rec-label-cell {
+            font-weight: 800;
+            font-size: 11px;
+            color: #0f172a;
+            background-color: #f8fafc;
         }
-
-        table.recipient-below-table th,
-        table.recipient-below-table td {
-            border: 1px solid #cbd5e1;
-            padding: 6px 8px;
-            vertical-align: top;
-        }
-
-        table.recipient-below-table thead th {
-            background-color: #1e3a8a;
-            color: #ffffff;
-            font-weight: 700;
-            text-align: center;
-            white-space: nowrap;
-        }
-
-        table.recipient-below-table thead th.col-left {
-            text-align: left;
-        }
-
-        table.recipient-below-table tbody td.rec-label-cell {
-            background-color: #dbeafe;
-            color: #1e3a8a;
-            font-weight: 700;
-            vertical-align: middle;
-        }
-
-        table.recipient-below-table tbody td.rec-matched-green {
+        .rec-matched-green {
             background-color: #bbf7d0;
             border-color: #16a34a;
             box-shadow: inset 0 0 0 1px #15803d;
         }
-
         .rec-cell-stack {
             display: flex;
             flex-direction: column;
             gap: 4px;
             min-width: 132px;
         }
-
         .rec-text-input,
         .rec-dropdown {
             width: 100%;
@@ -881,25 +427,19 @@
             color: #0f172a;
             font-size: 11px;
         }
-
         .rec-text-input:disabled,
         .rec-dropdown:disabled {
             background-color: #f1f5f9;
             color: #475569;
             cursor: not-allowed;
         }
-
-        .rec-text-input {
-            font-weight: 700;
-        }
-
+        .rec-text-input { font-weight: 700; }
         .rec-matched-green .rec-text-input,
         .rec-matched-green .rec-dropdown {
             border-color: #15803d;
             background-color: #f0fdf4;
             color: #14532d;
         }
-
         .rec-match-tag {
             display: inline-block;
             padding: 1px 6px;
@@ -908,16 +448,8 @@
             font-weight: 700;
             text-align: center;
         }
-
-        .rec-match-tag.is-cocok {
-            background-color: #15803d;
-            color: #ffffff;
-        }
-
-        .rec-match-tag.is-belum {
-            background-color: #e2e8f0;
-            color: #475569;
-        }
+        .rec-match-tag.is-cocok { background-color: #15803d; color: #ffffff; }
+        .rec-match-tag.is-belum { background-color: #e2e8f0; color: #475569; }
 
         .modal-backdrop {
             display: none;
@@ -931,12 +463,7 @@
             align-items: flex-start;
             justify-content: center;
         }
-
-        .modal-backdrop.is-open {
-            display: flex;
-            pointer-events: auto;
-        }
-
+        .modal-backdrop.is-open { display: flex; pointer-events: auto; }
         .modal-dialog {
             width: 100%;
             max-width: 600px;
@@ -946,7 +473,6 @@
             border-radius: 10px;
             overflow: hidden;
         }
-
         .modal-head {
             background-color: #1e293b;
             color: #ffffff;
@@ -957,7 +483,6 @@
             font-weight: 700;
             font-size: 14px;
         }
-
         .modal-x-btn {
             background: transparent;
             border: none;
@@ -967,11 +492,7 @@
             cursor: pointer;
             padding: 0 4px;
         }
-
-        .modal-body {
-            padding: 14px;
-        }
-
+        .modal-body { padding: 14px; }
         .modal-foot {
             padding: 10px 14px;
             background-color: #f8fafc;
@@ -981,11 +502,7 @@
             justify-content: flex-end;
             gap: 8px;
         }
-
-        .form-group {
-            margin-bottom: 10px;
-        }
-
+        .form-group { margin-bottom: 10px; }
         .form-group label {
             display: block;
             font-size: 12px;
@@ -993,7 +510,6 @@
             margin-bottom: 4px;
             color: #1e293b;
         }
-
         .form-group input,
         .form-group select,
         .form-group textarea {
@@ -1005,31 +521,21 @@
             color: #0f172a;
             background-color: #ffffff;
         }
-
-        .form-group input,
-        .form-group select {
-            height: 34px;
-        }
-
+        .form-group input, .form-group select { height: 34px; }
         .form-group textarea {
             min-height: 110px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 11px;
             line-height: 1.45;
         }
-
         .cred-grid-2 {
             display: grid;
             grid-template-columns: repeat(2, minmax(160px, 1fr));
             gap: 10px;
         }
-
         @media (max-width: 520px) {
-            .cred-grid-2 {
-                grid-template-columns: 1fr;
-            }
+            .cred-grid-2 { grid-template-columns: 1fr; }
         }
-
         .modal-error-box {
             margin-top: 8px;
             padding: 8px 10px;
@@ -1040,7 +546,6 @@
             font-size: 12px;
             font-weight: 600;
         }
-
         .modal-info-box {
             margin-top: 8px;
             padding: 8px 10px;
@@ -1051,7 +556,6 @@
             font-size: 11px;
             line-height: 1.45;
         }
-
         .checklist-scroll {
             max-height: 240px;
             overflow-y: auto;
@@ -1060,7 +564,6 @@
             background-color: #f8fafc;
             padding: 6px 8px;
         }
-
         .checklist-item {
             display: flex;
             align-items: center;
@@ -1070,10 +573,7 @@
             border-bottom: 1px solid #e2e8f0;
             font-size: 12px;
         }
-
-        .checklist-item:last-child {
-            border-bottom: none;
-        }
+        .checklist-item:last-child { border-bottom: none; }
 
         @media print {
             .accordion-menu-stack,
@@ -1082,32 +582,21 @@
             .mtg-mini-btns,
             .no-print-col,
             .modal-backdrop,
-            #roleAuthActionBar {
-                display: none !important;
-            }
-            .table-scroll-box {
-                overflow: visible !important;
-                border: none !important;
-            }
-            .zoomable-table-canvas {
-                transform: none !important;
-                width: auto !important;
-                height: auto !important;
-            }
+            #roleAuthActionBar { display: none !important; }
+            .table-scroll-box { overflow: visible !important; border: none !important; }
+            .zoomable-table-canvas { transform: none !important; width: auto !important; height: auto !important; }
             table.arisan-main-table,
-            table.recipient-below-table {
-                min-width: 0 !important;
-                width: 100% !important;
-                font-size: 10.5px;
-            }
-            body {
-                background-color: #ffffff;
-            }
-            .page-container {
-                padding: 0;
-            }
+            table.recipient-below-table { min-width: 0 !important; width: 100% !important; font-size: 10.5px; }
+            body { background-color: #ffffff; }
+            .page-container { padding: 0; }
         }
     </style>
+
+    <!-- Firebase Compat SDK & html2canvas -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
     <div class="page-container" id="appRoot">
@@ -1236,7 +725,7 @@
                         aria-controls="panelEksporReset">
                         <span class="accordion-trigger-left">
                             <span>Menu 3: Firebase Cloud, Akses, Ekspor &amp; Reset</span>
-                            <span class="accordion-badge">Firestore/RTDB Auto-Load, CSV, JSON, JPG, PDF &amp; Reset</span>
+                            <span class="accordion-badge">Firestore/RTDB Auto-Load &amp; Live Sync, CSV, JSON, JPG, PDF &amp; Reset</span>
                         </span>
                         <span class="accordion-arrow">&#9660;</span>
                     </button>
@@ -1256,7 +745,7 @@
             </div>
 
             <div class="notice-strip is-warn" id="feedbackStrip" role="status">
-                <span id="feedbackMessage">Mode Publik / Lihat Saja: Anda dapat melihat tabel, mencari/memfilter, dan mengganti zoom. Klik Login Pengurus Arisan atau Login Admin untuk mengedit semua menu dan tombol.</span>
+                <span id="feedbackMessage">Memuat data terbaru dari cloud...</span>
                 <span class="font-semibold" id="feedbackCounter">38 Peserta &bull; 6 Pertemuan</span>
             </div>
         </section>
@@ -1392,12 +881,12 @@
                     <div class="inline-flex items-center gap-2 mb-2">
                         <input type="checkbox" id="fbAutoSyncCheckbox" class="pay-checkbox">
                         <label for="fbAutoSyncCheckbox" class="text-xs font-semibold text-slate-800 m-0 cursor-pointer">
-                            Sinkronkan otomatis saat Pengurus Arisan / Admin mengubah data (Auto Push ke Firebase)
+                            Sinkronkan otomatis saat Pengurus Arisan / Admin mengubah data (Auto Push &amp; Live Pull)
                         </label>
                     </div>
 
                     <div class="modal-info-box" id="fbModalStatusBox">
-                        Cloud siap: arisan-rt011-rw011 (Auto-Pull aktif saat buka/refresh halaman).
+                        Cloud siap: arisan-rt011-rw011 (Auto-Pull &amp; Live Sync aktif saat buka/refresh halaman).
                     </div>
                 </div>
                 <div class="modal-foot">
@@ -1551,7 +1040,7 @@
             </div>
             <div class="modal-body">
                 <p class="text-xs text-slate-700 m-0 leading-relaxed">
-                    Apakah Anda yakin ingin mengembalikan seluruh data ke pengaturan awal (<strong>38 peserta</strong>, <strong>6 pertemuan</strong>, <strong>iuran Rp 30.000</strong>)? Perubahan yang tersimpan di browser akan diganti dengan data awal.
+                    Apakah Anda yakin ingin mengembalikan seluruh data ke pengaturan awal (<strong>38 peserta</strong>, <strong>6 pertemuan</strong>, <strong>iuran Rp 30.000</strong>)? Perubahan yang tersimpan di browser dan cloud akan diganti dengan data awal.
                 </p>
             </div>
             <div class="modal-foot">
@@ -1597,6 +1086,7 @@
             var ROLE_SESSION_KEY = "ARISAN_RT011_RW011_ROLE_SESSION_V20";
             var AUDIT_LOG_KEY = "ARISAN_RT011_RW011_AUDIT_LOG_V20";
             var MAX_AUDIT_ENTRIES = 60;
+            var AUTO_PUSH_DEBOUNCE_MS = 650;
 
             var ADMIN_USER = "adminadminrt011";
             var ADMIN_PASS = "adminadminrt011";
@@ -1836,6 +1326,9 @@
             var firebaseSyncLabel = "Cloud Siap: " + DEFAULT_PROJECT_ID;
             var fbAppInstance = null;
             var fbAppSignature = "";
+            var autoPushTimer = null;
+            var unsubscribeRealtime = null;
+            var suppressNextSnapshot = false;
 
             function getDefaultFirebaseSettings() {
                 return {
@@ -1997,25 +1490,32 @@
                 }
             }
 
-            function requireEditorAction(actionLabel) {
+            function requireEditorAction(actionLabel, openLoginIfLocked) {
                 if (canEdit()) return true;
                 setNotice(
-                    "Akses ditolak: hanya Pengurus Arisan atau Admin yang bisa " + (actionLabel || "mengedit menu dan tombol ini") + ". Silakan login terlebih dahulu.",
+                    "Silakan login sebagai Pengurus Arisan atau Admin untuk " + (actionLabel || "mengubah data") + ".",
                     "warn"
                 );
+                if (openLoginIfLocked) {
+                    openRoleLoginDialog("pengurus");
+                }
                 return false;
             }
 
             function updateFirebaseBadgeUI() {
                 var el = document.getElementById("firebaseSyncStatusBadge");
                 if (!el) return;
-                if (firebaseSyncLabel.indexOf("Error") !== -1) {
+                if (firebaseSyncLabel.indexOf("Error") !== -1 || firebaseSyncLabel.indexOf("Gagal") !== -1) {
                     el.textContent = firebaseSyncLabel;
                     el.className = "status-chip chip-tunggakan";
                 } else {
                     el.textContent = firebaseSyncLabel;
                     el.className = "status-chip chip-lunas";
                 }
+            }
+
+            function hasActiveInlineEditor() {
+                return Boolean(document.querySelector(".inline-edit-input, .inline-date-edit-input"));
             }
 
             function pushStateToFirebase(silentOnError) {
@@ -2028,6 +1528,10 @@
                         version: STORAGE_KEY
                     };
 
+                    suppressNextSnapshot = true;
+                    firebaseSyncLabel = "Mengunggah...";
+                    updateFirebaseBadgeUI();
+
                     if (firebaseSettings.serviceMode === "rtdb") {
                         var db = firebaseSettings.config && firebaseSettings.config.databaseURL
                             ? appObj.database(firebaseSettings.config.databaseURL)
@@ -2036,14 +1540,18 @@
                         return db.ref(cleanPath).set(payload).then(function () {
                             firebaseSyncLabel = "RTDB Sync OK";
                             updateFirebaseBadgeUI();
+                            appendAuditLog("Push data ke RTDB (" + cleanPath + ") berhasil.");
                             if (!silentOnError) {
                                 setNotice("Data berhasil disimpan (Push) ke Realtime Database (" + cleanPath + ").", "success");
                             }
                             return true;
                         }).catch(function (err) {
+                            suppressNextSnapshot = false;
                             firebaseSyncLabel = "Cloud Error";
                             updateFirebaseBadgeUI();
-                            if (!silentOnError) {
+                            if (silentOnError) {
+                                setNotice("Auto-push ke RTDB gagal: " + err.message + " (data tetap tersimpan lokal).", "warn");
+                            } else {
                                 setNotice("Gagal push ke RTDB: " + err.message, "error");
                             }
                             return false;
@@ -2054,20 +1562,25 @@
                         return fs.collection(loc.collection).doc(loc.docId).set(payload).then(function () {
                             firebaseSyncLabel = "Firestore Sync OK";
                             updateFirebaseBadgeUI();
+                            appendAuditLog("Push data ke Firestore (" + loc.collection + "/" + loc.docId + ") berhasil.");
                             if (!silentOnError) {
                                 setNotice("Data berhasil disimpan (Push) ke Firestore (" + loc.collection + "/" + loc.docId + ").", "success");
                             }
                             return true;
                         }).catch(function (err) {
+                            suppressNextSnapshot = false;
                             firebaseSyncLabel = "Cloud Error";
                             updateFirebaseBadgeUI();
-                            if (!silentOnError) {
+                            if (silentOnError) {
+                                setNotice("Auto-push ke Firestore gagal: " + err.message + " (data tetap tersimpan lokal).", "warn");
+                            } else {
                                 setNotice("Gagal push ke Firestore: " + err.message, "error");
                             }
                             return false;
                         });
                     }
                 } catch (err) {
+                    suppressNextSnapshot = false;
                     firebaseSyncLabel = "Cloud Error";
                     updateFirebaseBadgeUI();
                     if (!silentOnError) {
@@ -2075,6 +1588,56 @@
                     }
                     return Promise.resolve(false);
                 }
+            }
+
+            function scheduleAutoPushToFirebase() {
+                if (!canEdit() || !firebaseSettings || !firebaseSettings.autoSync) return;
+                if (autoPushTimer) clearTimeout(autoPushTimer);
+                autoPushTimer = setTimeout(function () {
+                    autoPushTimer = null;
+                    pushStateToFirebase(true);
+                }, AUTO_PUSH_DEBOUNCE_MS);
+            }
+
+            function applyRemotePayload(rawDoc, labelPrefix, isAutoStartup) {
+                var candidateState = rawDoc && rawDoc.state ? rawDoc.state : rawDoc;
+                var norm = normalizeState(candidateState);
+                if (!norm) {
+                    if (!isAutoStartup) {
+                        setNotice("Format data di " + labelPrefix + " tidak valid.", "error");
+                    }
+                    return null;
+                }
+                if ((!rawDoc || !rawDoc.state || !rawDoc.state.authConfig) && appState && appState.authConfig) {
+                    norm.authConfig = appState.authConfig;
+                }
+
+                var nextJson = JSON.stringify(norm);
+                var prevJson = JSON.stringify(appState);
+
+                firebaseSyncLabel = labelPrefix + " Terhubung";
+                migrationStatusLabel = "Sync " + labelPrefix;
+                updateFirebaseBadgeUI();
+
+                persistState(norm, true);
+
+                if (nextJson !== prevJson || isAutoStartup) {
+                    appState = norm;
+                    if (!hasActiveInlineEditor()) {
+                        renderAllViews();
+                    }
+                    if (isAutoStartup) {
+                        setNotice(
+                            canEdit()
+                                ? "Data terbaru dari " + labelPrefix + " dimuat otomatis. Mode edit aktif."
+                                : "Data terbaru dari " + labelPrefix + " dimuat otomatis. Klik nama/tanggal atau login Pengurus Arisan untuk mengedit.",
+                            "success"
+                        );
+                    } else {
+                        setNotice("Data terbaru berhasil diperbarui dari " + labelPrefix + ".", "success");
+                    }
+                }
+                return norm;
             }
 
             function pullStateFromFirebase(applyImmediately, isAutoStartup) {
@@ -2085,42 +1648,6 @@
                         updateFirebaseBadgeUI();
                     }
 
-                    var applyCloudCandidate = function (rawDoc, labelPrefix) {
-                        var candidateState = rawDoc && rawDoc.state ? rawDoc.state : rawDoc;
-                        var norm = normalizeState(candidateState);
-                        if (!norm) {
-                            if (!isAutoStartup) {
-                                setNotice("Format data di " + labelPrefix + " tidak valid.", "error");
-                            }
-                            return null;
-                        }
-                        if (!rawDoc.state || !rawDoc.state.authConfig) {
-                            if (appState && appState.authConfig) {
-                                norm.authConfig = appState.authConfig;
-                            }
-                        }
-                        firebaseSyncLabel = labelPrefix + " Terhubung";
-                        migrationStatusLabel = "Sync " + labelPrefix;
-                        updateFirebaseBadgeUI();
-
-                        if (applyImmediately) {
-                            appState = norm;
-                            persistState(appState, true);
-                            renderAllViews();
-                            if (isAutoStartup) {
-                                setNotice(
-                                    canEdit()
-                                        ? "Data terbaru dari " + labelPrefix + " dimuat otomatis. Mode edit aktif."
-                                        : "Data terbaru dari " + labelPrefix + " dimuat otomatis (Mode Publik / Lihat Saja).",
-                                    "success"
-                                );
-                            } else {
-                                setNotice("Data terbaru berhasil ditarik dari " + labelPrefix + ".", "success");
-                            }
-                        }
-                        return norm;
-                    };
-
                     if (firebaseSettings.serviceMode === "rtdb") {
                         var db = firebaseSettings.config && firebaseSettings.config.databaseURL
                             ? appObj.database(firebaseSettings.config.databaseURL)
@@ -2130,16 +1657,23 @@
                             if (!snap.exists()) {
                                 firebaseSyncLabel = "RTDB Siap (Kosong)";
                                 updateFirebaseBadgeUI();
-                                if (!isAutoStartup) {
+                                if (isAutoStartup) {
+                                    setNotice("Cloud RTDB masih kosong; menampilkan data lokal/awal. Masuk Pengurus/Admin lalu ubah data untuk mengunggah ke cloud.", "warn");
+                                } else {
                                     setNotice("Path Realtime Database belum memiliki data. Klik Simpan / Push Firebase terlebih dahulu.", "warn");
                                 }
                                 return null;
                             }
-                            return applyCloudCandidate(snap.val(), "RTDB");
+                            if (applyImmediately) {
+                                return applyRemotePayload(snap.val(), "RTDB", isAutoStartup);
+                            }
+                            return normalizeState(snap.val() && snap.val().state ? snap.val().state : snap.val());
                         }).catch(function (err) {
                             firebaseSyncLabel = "Cloud Error";
                             updateFirebaseBadgeUI();
-                            if (!isAutoStartup) {
+                            if (isAutoStartup) {
+                                setNotice("Gagal tarik otomatis dari RTDB (" + err.message + "). Menampilkan data tersimpan di browser.", "warn");
+                            } else {
                                 setNotice("Gagal menarik data dari RTDB: " + err.message, "error");
                             }
                             return null;
@@ -2151,16 +1685,23 @@
                             if (!docSnap.exists) {
                                 firebaseSyncLabel = "Firestore Siap (Kosong)";
                                 updateFirebaseBadgeUI();
-                                if (!isAutoStartup) {
+                                if (isAutoStartup) {
+                                    setNotice("Dokumen Firestore belum ada; menampilkan data lokal/awal. Login Pengurus/Admin untuk menyimpan ke cloud.", "warn");
+                                } else {
                                     setNotice("Dokumen Firestore belum memiliki data. Klik Simpan / Push Firebase terlebih dahulu.", "warn");
                                 }
                                 return null;
                             }
-                            return applyCloudCandidate(docSnap.data(), "Firestore");
+                            if (applyImmediately) {
+                                return applyRemotePayload(docSnap.data(), "Firestore", isAutoStartup);
+                            }
+                            return normalizeState(docSnap.data() && docSnap.data().state ? docSnap.data().state : docSnap.data());
                         }).catch(function (err) {
                             firebaseSyncLabel = "Cloud Error";
                             updateFirebaseBadgeUI();
-                            if (!isAutoStartup) {
+                            if (isAutoStartup) {
+                                setNotice("Gagal tarik otomatis dari Firestore (" + err.message + "). Menampilkan data tersimpan di browser.", "warn");
+                            } else {
                                 setNotice("Gagal menarik data dari Firestore: " + err.message, "error");
                             }
                             return null;
@@ -2176,6 +1717,45 @@
                 }
             }
 
+            function setupRealtimeCloudListener() {
+                if (typeof unsubscribeRealtime === "function") {
+                    try { unsubscribeRealtime(); } catch (e) {}
+                    unsubscribeRealtime = null;
+                }
+
+                try {
+                    var appObj = ensureFirebaseApp(firebaseSettings);
+                    if (firebaseSettings.serviceMode === "rtdb") {
+                        var db = firebaseSettings.config && firebaseSettings.config.databaseURL
+                            ? appObj.database(firebaseSettings.config.databaseURL)
+                            : appObj.database();
+                        var cleanPath = String(firebaseSettings.path || "arisan_rt011_rw011/state_v20").replace(/^\/+|\/+$/g, "");
+                        var ref = db.ref(cleanPath);
+                        var handler = function (snap) {
+                            if (suppressNextSnapshot) {
+                                suppressNextSnapshot = false;
+                                return;
+                            }
+                            if (!snap.exists()) return;
+                            applyRemotePayload(snap.val(), "RTDB", false);
+                        };
+                        ref.on("value", handler);
+                        unsubscribeRealtime = function () { ref.off("value", handler); };
+                    } else {
+                        var fs = appObj.firestore();
+                        var loc = parseFirestoreDocPath(firebaseSettings.path);
+                        unsubscribeRealtime = fs.collection(loc.collection).doc(loc.docId).onSnapshot(function (docSnap) {
+                            if (suppressNextSnapshot) {
+                                suppressNextSnapshot = false;
+                                return;
+                            }
+                            if (!docSnap.exists) return;
+                            applyRemotePayload(docSnap.data(), "Firestore", false);
+                        }, function () {});
+                    }
+                } catch (e) {}
+            }
+
             function persistState(nextState, skipAutoPush) {
                 inMemoryState = nextState;
                 try {
@@ -2184,7 +1764,7 @@
                     }
                 } catch (err) {}
                 if (!skipAutoPush && canEdit() && firebaseSettings && firebaseSettings.autoSync) {
-                    pushStateToFirebase(true);
+                    scheduleAutoPushToFirebase();
                 }
             }
 
@@ -2567,7 +2147,6 @@
 
                 var editable = canEdit();
                 var j, r, m, recVal, matchedP, isMatch, selectHtml, optName, selectedAttr, tagHtml, matchedNamesList;
-                var lockClass = editable ? "" : " is-role-locked";
                 var disabledAttr = editable ? "" : " disabled";
                 matchedNamesList = [];
 
@@ -2579,7 +2158,7 @@
                         "<th class='mtg-header-cell'>" +
                         "<span class='mtg-title-line'>P" + (j + 1) + "</span>" +
                         "<div class='mtg-date-line'>" +
-                        "<button type='button' class='date-pill-btn" + lockClass + "' data-edit-date='" + escapeAttr(m.id) + "' title='" + (editable ? "Klik untuk edit tanggal P" + (j + 1) : "Hanya Pengurus Arisan atau Admin yang dapat mengedit tanggal") + "'>" +
+                        "<button type='button' class='date-pill-btn' data-edit-date='" + escapeAttr(m.id) + "' title='Klik untuk edit tanggal P" + (j + 1) + "'>" +
                         escapeHtml(m.date) +
                         "</button>" +
                         "</div>" +
@@ -2672,7 +2251,7 @@
                         "<th class='mtg-header-cell'>" +
                         "<span class='mtg-title-line'>P" + (i + 1) + "</span>" +
                         "<div class='mtg-date-line'>" +
-                        "<button type='button' class='date-pill-btn" + lockClass + "' data-edit-date='" + escapeAttr(m.id) + "' title='" + (editable ? "Klik untuk edit tanggal P" + (i + 1) : "Hanya Pengurus Arisan atau Admin yang dapat mengedit tanggal") + "'>" +
+                        "<button type='button' class='date-pill-btn' data-edit-date='" + escapeAttr(m.id) + "' title='Klik untuk edit tanggal P" + (i + 1) + "'>" +
                         escapeHtml(m.date) +
                         "</button>" +
                         "</div>" +
@@ -2724,13 +2303,13 @@
                         bodyHtml += "<tr class='" + rowClasses.join(" ") + "'>" +
                             "<td class='text-center font-semibold'>" + filteredRows[r].number + "</td>" +
                             "<td class='font-semibold" + (sum.hasWon ? " cell-winner-green" : "") + "'>" +
-                            "<span class='editable-text-span" + lockClass + "' data-inline-pid='" + escapeAttr(p.id) + "' data-inline-field='name' title='" + (editable ? "Klik untuk edit nama" : "Hanya Pengurus Arisan atau Admin yang dapat mengedit nama") + "'>" +
+                            "<span class='editable-text-span' data-inline-pid='" + escapeAttr(p.id) + "' data-inline-field='name' title='Klik untuk edit nama peserta'>" +
                             escapeHtml(p.name) +
                             "</span>" +
                             winnerBadgeHtml +
                             "</td>" +
                             "<td class='" + (sum.hasWon ? "cell-winner-green" : "") + "'>" +
-                            "<span class='editable-text-span" + lockClass + "' data-inline-pid='" + escapeAttr(p.id) + "' data-inline-field='phone' title='" + (editable ? "Klik untuk edit No. HP / WA" : "Hanya Pengurus Arisan atau Admin yang dapat mengedit No. HP / WA") + "'>" +
+                            "<span class='editable-text-span' data-inline-pid='" + escapeAttr(p.id) + "' data-inline-field='phone' title='Klik untuk edit No. HP / WA'>" +
                             escapeHtml(p.phone || "-") +
                             "</span>" +
                             "</td>";
@@ -2917,7 +2496,7 @@
             }
 
             function togglePaymentCheckbox(pid, mid, checkedVal) {
-                if (!requireEditorAction("mengubah status pembayaran")) return;
+                if (!requireEditorAction("mengubah status pembayaran", true)) return;
                 var p = findParticipant(pid);
                 var found = findMeeting(mid);
                 if (!p || !found) return;
@@ -2934,7 +2513,7 @@
             }
 
             function setColumnCheckAll(mid, targetChecked) {
-                if (!requireEditorAction("mencentang atau mengosongkan kolom pertemuan")) return;
+                if (!requireEditorAction("mencentang atau mengosongkan kolom pertemuan", true)) return;
                 var found = findMeeting(mid);
                 if (!found) return;
                 var i, p;
@@ -2953,7 +2532,7 @@
             }
 
             function checkFilteredParticipants() {
-                if (!requireEditorAction("mencentang peserta terfilter")) return;
+                if (!requireEditorAction("mencentang peserta terfilter", true)) return;
                 var filteredRows = getFilteredParticipants();
                 if (filteredRows.length === 0 || appState.meetings.length === 0) {
                     setNotice("Tidak ada peserta terfilter untuk dicentang.", "warn");
@@ -2975,7 +2554,7 @@
             }
 
             function addMonthByYm(ymValue, customMapOrBoolean) {
-                if (!requireEditorAction("menambah bulan pertemuan")) return;
+                if (!requireEditorAction("menambah bulan pertemuan", true)) return;
                 var foundOpt = MONTH_OPTIONS.find(function (item) { return item.ym === ymValue; });
                 var dateText = foundOpt ? foundOpt.displayDate : (ymValue || "10-Jul-24");
                 var nextIdx = appState.meetings.length + 1;
@@ -3013,7 +2592,7 @@
             }
 
             function handleAddMonthButton() {
-                if (!requireEditorAction("menambah bulan pertemuan")) return;
+                if (!requireEditorAction("menambah bulan pertemuan", true)) return;
                 var ymSel = document.getElementById("monthSelect");
                 var modeSel = document.getElementById("bulkCheckMode");
                 var ymVal = ymSel ? ymSel.value : "2024-07";
@@ -3028,7 +2607,7 @@
             }
 
             function deleteMeetingById(mid) {
-                if (!requireEditorAction("menghapus kolom pertemuan")) return;
+                if (!requireEditorAction("menghapus kolom pertemuan", true)) return;
                 if (appState.meetings.length <= 1) {
                     setNotice("Minimal harus tersisa 1 pertemuan.", "error");
                     return;
@@ -3052,7 +2631,7 @@
             }
 
             function deleteLastMeeting() {
-                if (!requireEditorAction("menghapus bulan terakhir")) return;
+                if (!requireEditorAction("menghapus bulan terakhir", true)) return;
                 if (appState.meetings.length <= 1) {
                     setNotice("Minimal harus tersisa 1 pertemuan.", "error");
                     return;
@@ -3062,7 +2641,7 @@
             }
 
             function deleteSelectedMonth() {
-                if (!requireEditorAction("menghapus bulan terpilih")) return;
+                if (!requireEditorAction("menghapus bulan terpilih", true)) return;
                 var ymSel = document.getElementById("monthSelect");
                 if (!ymSel || !ymSel.value) return;
                 var foundOpt = MONTH_OPTIONS.find(function (item) { return item.ym === ymSel.value; });
@@ -3077,7 +2656,7 @@
             }
 
             function openSelectParticipantsMonthModal(preselectedYm) {
-                if (!requireEditorAction("memilih peserta untuk bulan baru")) return;
+                if (!requireEditorAction("memilih peserta untuk bulan baru", true)) return;
                 var picker = document.getElementById("modalMonthPicker");
                 var listEl = document.getElementById("modalParticipantChecklist");
                 if (!picker || !listEl) return;
@@ -3129,7 +2708,7 @@
             }
 
             function startInlineDateEdit(btnEl) {
-                if (!requireEditorAction("mengedit tanggal pertemuan")) return;
+                if (!requireEditorAction("mengedit tanggal pertemuan", true)) return;
                 var mid = btnEl.getAttribute("data-edit-date");
                 var found = findMeeting(mid);
                 if (!found) return;
@@ -3149,7 +2728,7 @@
                         var nextVal = inp.value.trim();
                         if (!nextVal) {
                             setNotice("Tanggal pertemuan tidak boleh kosong.", "error");
-                        } else {
+                        } else if (nextVal !== found.meeting.date) {
                             found.meeting.date = nextVal;
                             persistState(appState);
                             setNotice("Tanggal P" + (found.index + 1) + " diperbarui menjadi " + nextVal + ".", "success");
@@ -3159,9 +2738,10 @@
                 }
 
                 inp.addEventListener("keydown", function (e) {
-                    if (e.key === "Enter") { e.preventDefault(); finish(false); }
-                    else if (e.key === "Escape") { e.preventDefault(); finish(true); }
+                    if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); finish(false); }
+                    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(true); }
                 });
+                inp.addEventListener("click", function (e) { e.stopPropagation(); });
                 inp.addEventListener("blur", function () { finish(false); });
 
                 parent.innerHTML = "";
@@ -3171,7 +2751,7 @@
             }
 
             function startInlineFieldEdit(spanEl) {
-                if (!requireEditorAction("mengedit data peserta")) return;
+                if (!requireEditorAction("mengedit nama atau data peserta", true)) return;
                 if (!spanEl || spanEl.querySelector("input")) return;
                 var pid = spanEl.getAttribute("data-inline-pid");
                 var field = spanEl.getAttribute("data-inline-field");
@@ -3192,12 +2772,12 @@
                         if (field === "name") {
                             if (!val) {
                                 setNotice("Nama peserta tidak boleh kosong.", "error");
-                            } else {
+                            } else if (val !== p.name) {
                                 p.name = val;
                                 persistState(appState);
                                 setNotice("Nama peserta diperbarui menjadi " + val + ".", "success");
                             }
-                        } else {
+                        } else if (val !== (p.phone || "")) {
                             p.phone = val;
                             persistState(appState);
                             setNotice("No. HP / WA untuk " + p.name + " diperbarui.", "success");
@@ -3207,9 +2787,10 @@
                 }
 
                 inp.addEventListener("keydown", function (e) {
-                    if (e.key === "Enter") { e.preventDefault(); finish(false); }
-                    else if (e.key === "Escape") { e.preventDefault(); finish(true); }
+                    if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); finish(false); }
+                    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(true); }
                 });
+                inp.addEventListener("click", function (e) { e.stopPropagation(); });
                 inp.addEventListener("blur", function () { finish(false); });
 
                 spanEl.innerHTML = "";
@@ -3219,7 +2800,7 @@
             }
 
             function openEditParticipantModal(pid) {
-                if (!requireEditorAction("mengedit data peserta")) return;
+                if (!requireEditorAction("mengedit data peserta", true)) return;
                 var p = findParticipant(pid);
                 if (!p) return;
                 document.getElementById("editParticipantId").value = p.id;
@@ -3230,7 +2811,7 @@
             }
 
             function deleteParticipant(pid) {
-                if (!requireEditorAction("menghapus peserta")) return;
+                if (!requireEditorAction("menghapus peserta", true)) return;
                 var idx = -1;
                 var i;
                 for (i = 0; i < appState.participants.length; i++) {
@@ -3273,7 +2854,7 @@
             }
 
             function exportCsvUtf8Bom() {
-                if (!requireEditorAction("mengunduh data CSV")) return;
+                if (!requireEditorAction("mengunduh data CSV", true)) return;
                 var cols = ["#", "Nama Peserta", "No. HP / WA"];
                 var i, j, m, p, sum, isPaid, isWon, row;
 
@@ -3321,7 +2902,7 @@
             }
 
             function exportJsonFile() {
-                if (!requireEditorAction("mengunduh data JSON")) return;
+                if (!requireEditorAction("mengunduh data JSON", true)) return;
                 var gSum = computeGlobalSummary();
                 var payload = {
                     aplikasi: "ARISAN RT 011 RW 011",
@@ -3371,7 +2952,7 @@
             }
 
             function exportJpgReport() {
-                if (!requireEditorAction("mengunduh gambar JPG")) return;
+                if (!requireEditorAction("mengunduh gambar JPG", true)) return;
                 if (typeof window.html2canvas !== "function") {
                     setNotice("Pustaka html2canvas belum termuat. Periksa koneksi internet untuk memuat CDN.", "error");
                     return;
@@ -3567,7 +3148,7 @@
                 if (box) {
                     box.textContent =
                         "Target " + (firebaseSettings.serviceMode === "rtdb" ? "Realtime Database" : "Cloud Firestore") +
-                        " (" + DEFAULT_PROJECT_ID + ", path: " + firebaseSettings.path + "). Auto-Pull saat buka/refresh halaman aktif.";
+                        " (" + DEFAULT_PROJECT_ID + ", path: " + firebaseSettings.path + "). Auto-Pull & Live Sync aktif saat buka/refresh halaman.";
                 }
             }
 
@@ -3637,7 +3218,7 @@
                             closeModal("roleLoginModal");
                             renderAllViews();
                             setNotice(
-                                "Login " + getRoleDisplayLabel(activeRole) + " berhasil. Seluruh menu dan tombol edit sekarang aktif.",
+                                "Login " + getRoleDisplayLabel(activeRole) + " berhasil. Klik nama peserta atau tanggal untuk mengedit langsung.",
                                 "success"
                             );
                         } else if (errBox) {
@@ -3718,11 +3299,12 @@
                 var fbClearBtn = document.getElementById("fbClearConfigBtn");
                 if (fbClearBtn) {
                     fbClearBtn.addEventListener("click", function () {
-                        if (!requireEditorAction("mereset konfigurasi Firebase")) return;
+                        if (!requireEditorAction("mereset konfigurasi Firebase", true)) return;
                         saveFirebaseSettings(getDefaultFirebaseSettings());
                         fbAppInstance = null;
                         fbAppSignature = "";
                         firebaseSyncLabel = "Cloud Siap: " + DEFAULT_PROJECT_ID;
+                        setupRealtimeCloudListener();
                         syncFirebaseModalInputs();
                         renderAllViews();
                         setNotice("Konfigurasi Firebase dikembalikan ke bawaan arisan-rt011-rw011.", "success");
@@ -3733,7 +3315,7 @@
                 if (fbForm) {
                     fbForm.addEventListener("submit", function (e) {
                         e.preventDefault();
-                        if (!requireEditorAction("menyimpan pengaturan Firebase dan akses Pengurus Arisan")) return;
+                        if (!requireEditorAction("menyimpan pengaturan Firebase dan akses Pengurus Arisan", true)) return;
                         var box = document.getElementById("fbModalStatusBox");
                         try {
                             var pUser = document.getElementById("pengurusUserSettingInput").value.trim() || DEFAULT_PENGURUS_USER;
@@ -3757,8 +3339,9 @@
                                 config: cfg
                             });
 
-                            persistState(appState);
+                            persistState(appState, true);
                             firebaseSyncLabel = mode === "rtdb" ? "RTDB Siap: " + (cfg.projectId || DEFAULT_PROJECT_ID) : "Firestore Siap: " + (cfg.projectId || DEFAULT_PROJECT_ID);
+                            setupRealtimeCloudListener();
 
                             closeModal("firebaseConfigModal");
                             renderAllViews();
@@ -3772,7 +3355,7 @@
                 var pullFbBtn = document.getElementById("pullFirebaseBtn");
                 if (pullFbBtn) {
                     pullFbBtn.addEventListener("click", function () {
-                        if (!requireEditorAction("menarik data dari Firebase")) return;
+                        if (!requireEditorAction("menarik data dari Firebase", true)) return;
                         pullStateFromFirebase(true, false);
                     });
                 }
@@ -3780,7 +3363,11 @@
                 var pushFbBtn = document.getElementById("pushFirebaseBtn");
                 if (pushFbBtn) {
                     pushFbBtn.addEventListener("click", function () {
-                        if (!requireEditorAction("mendorong data ke Firebase")) return;
+                        if (!requireEditorAction("mendorong data ke Firebase", true)) return;
+                        if (autoPushTimer) {
+                            clearTimeout(autoPushTimer);
+                            autoPushTimer = null;
+                        }
                         pushStateToFirebase(false);
                     });
                 }
@@ -3788,7 +3375,7 @@
                 var btnOpenAdd = document.getElementById("addParticipantBtn");
                 if (btnOpenAdd) {
                     btnOpenAdd.addEventListener("click", function () {
-                        if (!requireEditorAction("menambah peserta")) return;
+                        if (!requireEditorAction("menambah peserta", true)) return;
                         document.getElementById("addNameInput").value = "";
                         document.getElementById("addPhoneInput").value = "";
                         openModal("addParticipantModal");
@@ -3800,7 +3387,7 @@
                 if (addForm) {
                     addForm.addEventListener("submit", function (e) {
                         e.preventDefault();
-                        if (!requireEditorAction("menambah peserta")) return;
+                        if (!requireEditorAction("menambah peserta", true)) return;
                         var nm = document.getElementById("addNameInput").value.trim();
                         var ph = document.getElementById("addPhoneInput").value.trim();
                         if (!nm) {
@@ -3830,7 +3417,7 @@
                 if (editForm) {
                     editForm.addEventListener("submit", function (e) {
                         e.preventDefault();
-                        if (!requireEditorAction("mengedit peserta")) return;
+                        if (!requireEditorAction("mengedit peserta", true)) return;
                         var pid = document.getElementById("editParticipantId").value;
                         var nm = document.getElementById("editNameInput").value.trim();
                         var ph = document.getElementById("editPhoneInput").value.trim();
@@ -3852,7 +3439,7 @@
                 var btnOpenFee = document.getElementById("editFeeBtn");
                 if (btnOpenFee) {
                     btnOpenFee.addEventListener("click", function () {
-                        if (!requireEditorAction("mengedit tarif iuran")) return;
+                        if (!requireEditorAction("mengedit tarif iuran", true)) return;
                         document.getElementById("modalFeeInput").value = String(appState.feePerMeeting);
                         openModal("editFeeModal");
                         document.getElementById("modalFeeInput").focus();
@@ -3863,7 +3450,7 @@
                 if (editFeeForm) {
                     editFeeForm.addEventListener("submit", function (e) {
                         e.preventDefault();
-                        if (!requireEditorAction("mengedit tarif iuran")) return;
+                        if (!requireEditorAction("mengedit tarif iuran", true)) return;
                         var val = Number(document.getElementById("modalFeeInput").value);
                         if (!isFinite(val) || val < 0) {
                             setNotice("Nominal iuran harus berupa angka >= 0.", "error");
@@ -3880,7 +3467,7 @@
                 var btnOpenHeaderInfo = document.getElementById("editHeaderInfoBtn");
                 if (btnOpenHeaderInfo) {
                     btnOpenHeaderInfo.addEventListener("click", function () {
-                        if (!requireEditorAction("mengedit judul atau informasi")) return;
+                        if (!requireEditorAction("mengedit judul atau informasi", true)) return;
                         document.getElementById("modalTitleInput").value = appState.title || DEFAULT_TITLE;
                         document.getElementById("modalSubtitleInput").value = appState.subtitle || DEFAULT_SUBTITLE;
                         openModal("editHeaderInfoModal");
@@ -3892,7 +3479,7 @@
                 if (editHeaderInfoForm) {
                     editHeaderInfoForm.addEventListener("submit", function (e) {
                         e.preventDefault();
-                        if (!requireEditorAction("mengedit judul atau informasi")) return;
+                        if (!requireEditorAction("mengedit judul atau informasi", true)) return;
                         var tVal = document.getElementById("modalTitleInput").value.trim();
                         var sVal = document.getElementById("modalSubtitleInput").value.trim();
                         if (!tVal) {
@@ -3904,35 +3491,37 @@
                         persistState(appState);
                         closeModal("editHeaderInfoModal");
                         renderAllViews();
-                        setNotice("Judul dan informasi arisan berhasil diperbarui.", "success");
+                        setNotice("Judul & informasi arisan berhasil diperbarui.", "success");
                     });
                 }
 
-                var btnAddMonth = document.getElementById("addMonthBtn");
-                if (btnAddMonth) btnAddMonth.addEventListener("click", handleAddMonthButton);
+                var addMonthBtn = document.getElementById("addMonthBtn");
+                if (addMonthBtn) addMonthBtn.addEventListener("click", handleAddMonthButton);
 
-                var btnCheckFiltered = document.getElementById("checkFilteredBtn");
-                if (btnCheckFiltered) btnCheckFiltered.addEventListener("click", checkFilteredParticipants);
+                var checkFilteredBtn = document.getElementById("checkFilteredBtn");
+                if (checkFilteredBtn) checkFilteredBtn.addEventListener("click", checkFilteredParticipants);
 
-                var btnDelSelectedMonth = document.getElementById("deleteSelectedMonthBtn");
-                if (btnDelSelectedMonth) btnDelSelectedMonth.addEventListener("click", deleteSelectedMonth);
+                var delSelectedMonthBtn = document.getElementById("deleteSelectedMonthBtn");
+                if (delSelectedMonthBtn) delSelectedMonthBtn.addEventListener("click", deleteSelectedMonth);
 
-                var btnDelLastMonth = document.getElementById("deleteLastMonthBtn");
-                if (btnDelLastMonth) btnDelLastMonth.addEventListener("click", deleteLastMonth);
+                var delLastMonthBtn = document.getElementById("deleteLastMonthBtn");
+                if (delLastMonthBtn) delLastMonthBtn.addEventListener("click", deleteLastMeeting);
 
-                var modalChecklistEl = document.getElementById("modalParticipantChecklist");
-                if (modalChecklistEl) {
-                    modalChecklistEl.addEventListener("change", function (e) {
-                        if (e.target && e.target.hasAttribute("data-month-pick-pid")) refreshModalCheckCount();
+                var checklistContainer = document.getElementById("modalParticipantChecklist");
+                if (checklistContainer) {
+                    checklistContainer.addEventListener("change", function (e) {
+                        if (e.target && e.target.getAttribute("data-month-pick-pid")) {
+                            refreshModalCheckCount();
+                        }
                     });
                 }
 
                 var btnModalCheckAll = document.getElementById("btnModalCheckAll");
                 if (btnModalCheckAll) {
                     btnModalCheckAll.addEventListener("click", function () {
-                        if (!requireEditorAction("mencentang peserta")) return;
-                        var boxes = document.querySelectorAll('#modalParticipantChecklist input[type="checkbox"][data-month-pick-pid]');
-                        for (var i = 0; i < boxes.length; i++) boxes[i].checked = true;
+                        document.querySelectorAll('#modalParticipantChecklist input[type="checkbox"][data-month-pick-pid]').forEach(function (b) {
+                            b.checked = true;
+                        });
                         refreshModalCheckCount();
                     });
                 }
@@ -3940,81 +3529,73 @@
                 var btnModalCheckFiltered = document.getElementById("btnModalCheckFiltered");
                 if (btnModalCheckFiltered) {
                     btnModalCheckFiltered.addEventListener("click", function () {
-                        if (!requireEditorAction("mencentang peserta terfilter")) return;
-                        var boxes = document.querySelectorAll('#modalParticipantChecklist input[type="checkbox"][data-month-pick-pid]');
-                        var matchedAny = 0;
-                        for (var i = 0; i < boxes.length; i++) {
-                            if (boxes[i].getAttribute("data-is-filtered") === "1") {
-                                boxes[i].checked = true;
-                                matchedAny++;
-                            }
-                        }
+                        document.querySelectorAll('#modalParticipantChecklist input[type="checkbox"][data-month-pick-pid]').forEach(function (b) {
+                            b.checked = b.getAttribute("data-is-filtered") === "1";
+                        });
                         refreshModalCheckCount();
-                        setNotice(matchedAny + " peserta terfilter dicentang untuk bulan baru.", "success");
                     });
                 }
 
                 var btnModalUncheckAll = document.getElementById("btnModalUncheckAll");
                 if (btnModalUncheckAll) {
                     btnModalUncheckAll.addEventListener("click", function () {
-                        if (!requireEditorAction("mengosongkan centang peserta")) return;
-                        var boxes = document.querySelectorAll('#modalParticipantChecklist input[type="checkbox"][data-month-pick-pid]');
-                        for (var i = 0; i < boxes.length; i++) boxes[i].checked = false;
+                        document.querySelectorAll('#modalParticipantChecklist input[type="checkbox"][data-month-pick-pid]').forEach(function (b) {
+                            b.checked = false;
+                        });
                         refreshModalCheckCount();
                     });
                 }
 
-                var selectParticipantsMonthForm = document.getElementById("selectParticipantsMonthForm");
-                if (selectParticipantsMonthForm) {
-                    selectParticipantsMonthForm.addEventListener("submit", function (e) {
+                var selectMonthForm = document.getElementById("selectParticipantsMonthForm");
+                if (selectMonthForm) {
+                    selectMonthForm.addEventListener("submit", function (e) {
                         e.preventDefault();
-                        if (!requireEditorAction("menambah bulan pertemuan")) return;
+                        if (!requireEditorAction("menambah bulan pertemuan", true)) return;
                         var ymVal = document.getElementById("modalMonthPicker").value;
-                        var boxes = document.querySelectorAll('#modalParticipantChecklist input[type="checkbox"][data-month-pick-pid]');
-                        var selectedMap = {};
-                        for (var i = 0; i < boxes.length; i++) {
-                            selectedMap[boxes[i].getAttribute("data-month-pick-pid")] = boxes[i].checked;
-                        }
+                        var customMap = {};
+                        document.querySelectorAll('#modalParticipantChecklist input[type="checkbox"][data-month-pick-pid]').forEach(function (b) {
+                            customMap[b.getAttribute("data-month-pick-pid")] = Boolean(b.checked);
+                        });
                         closeModal("selectParticipantsMonthModal");
-                        addMonthByYm(ymVal, selectedMap);
+                        addMonthByYm(ymVal, customMap);
                     });
                 }
 
-                var btnCsv = document.getElementById("exportCsvBtn");
-                if (btnCsv) btnCsv.addEventListener("click", exportCsvUtf8Bom);
+                var exportCsvBtn = document.getElementById("exportCsvBtn");
+                if (exportCsvBtn) exportCsvBtn.addEventListener("click", exportCsvUtf8Bom);
 
-                var btnJson = document.getElementById("exportJsonBtn");
-                if (btnJson) btnJson.addEventListener("click", exportJsonFile);
+                var exportJsonBtn = document.getElementById("exportJsonBtn");
+                if (exportJsonBtn) exportJsonBtn.addEventListener("click", exportJsonFile);
 
-                var btnJpg = document.getElementById("exportJpgBtn");
-                if (btnJpg) btnJpg.addEventListener("click", exportJpgReport);
+                var exportJpgBtn = document.getElementById("exportJpgBtn");
+                if (exportJpgBtn) exportJpgBtn.addEventListener("click", exportJpgReport);
 
-                var importBtn = document.getElementById("importJsonBtn");
-                var fileInp = document.getElementById("importJsonFileInput");
-                if (importBtn && fileInp) {
-                    importBtn.addEventListener("click", function () {
-                        if (!requireEditorAction("mengimpor backup JSON")) return;
-                        fileInp.value = "";
-                        fileInp.click();
+                var importJsonBtn = document.getElementById("importJsonBtn");
+                var importJsonFileInput = document.getElementById("importJsonFileInput");
+                if (importJsonBtn && importJsonFileInput) {
+                    importJsonBtn.addEventListener("click", function () {
+                        if (!requireEditorAction("mengimpor data JSON", true)) return;
+                        importJsonFileInput.value = "";
+                        importJsonFileInput.click();
                     });
 
-                    fileInp.addEventListener("change", function (e) {
-                        var file = e.target && e.target.files ? e.target.files[0] : null;
+                    importJsonFileInput.addEventListener("change", function (e) {
+                        if (!requireEditorAction("mengimpor data JSON", true)) return;
+                        var file = e.target && e.target.files && e.target.files[0];
                         if (!file) return;
                         var reader = new FileReader();
                         reader.onload = function (ev) {
                             try {
                                 var parsed = JSON.parse(String(ev.target.result || ""));
-                                var rawRestored = parseImportedBackupJson(parsed);
-                                var normRestored = normalizeState(rawRestored);
-                                if (!normRestored) throw new Error("Data JSON kosong atau tidak valid.");
-                                if (appState && appState.authConfig) {
-                                    normRestored.authConfig = appState.authConfig;
-                                }
-                                appState = normRestored;
+                                var candidate = parseImportedBackupJson(parsed);
+                                var norm = normalizeState(candidate);
+                                if (!norm) throw new Error("Data JSON tidak valid.");
+                                if (appState && appState.authConfig) norm.authConfig = appState.authConfig;
+                                appState = norm;
                                 persistState(appState);
                                 renderAllViews();
-                                setNotice("Restore backup JSON berhasil dari file: " + file.name, "success");
+                                appendAuditLog("Restore/Impor JSON dari file '" + file.name + "' berhasil.");
+                                setNotice("Data berhasil dipulihkan dari file '" + file.name + "'.", "success");
                             } catch (err) {
                                 setNotice("Gagal impor JSON: " + err.message, "error");
                             }
@@ -4031,49 +3612,45 @@
                     });
                 }
 
-                var clearLogBtn = document.getElementById("clearAuditLogBtn");
-                if (clearLogBtn) {
-                    clearLogBtn.addEventListener("click", function () {
-                        if (!requireEditorAction("menghapus log aktivitas")) return;
+                var clearAuditBtn = document.getElementById("clearAuditLogBtn");
+                if (clearAuditBtn) {
+                    clearAuditBtn.addEventListener("click", function () {
+                        if (!requireEditorAction("menghapus log aktivitas sesi", true)) return;
                         saveAuditLogs([]);
                         renderAuditLogModal();
+                        setNotice("Catatan log sesi lokal telah dibersihkan.", "success");
                     });
                 }
 
-                var btnPrint = document.getElementById("printPdfBtn");
-                if (btnPrint) {
-                    btnPrint.addEventListener("click", function () {
-                        if (!requireEditorAction("mencetak atau menyimpan PDF")) return;
-                        setNotice("Menyiapkan tampilan Cetak / PDF (Landscape)...", "success");
+                var printPdfBtn = document.getElementById("printPdfBtn");
+                if (printPdfBtn) {
+                    printPdfBtn.addEventListener("click", function () {
+                        if (!requireEditorAction("mencetak atau menyimpan PDF", true)) return;
                         window.print();
                     });
                 }
 
-                var btnOpenReset = document.getElementById("resetDataBtn");
-                if (btnOpenReset) {
-                    btnOpenReset.addEventListener("click", function () {
-                        if (!requireEditorAction("mereset data awal")) return;
+                var resetDataBtn = document.getElementById("resetDataBtn");
+                if (resetDataBtn) {
+                    resetDataBtn.addEventListener("click", function () {
+                        if (!requireEditorAction("mereset data ke pengaturan awal", true)) return;
                         openModal("confirmResetModal");
                     });
                 }
 
-                var btnConfirmReset = document.getElementById("btnConfirmResetNow");
-                if (btnConfirmReset) {
-                    btnConfirmReset.addEventListener("click", function () {
-                        if (!requireEditorAction("mereset data awal")) return;
-                        var preservedAuth = appState.authConfig
-                            ? {
-                                pengurusUser: appState.authConfig.pengurusUser || DEFAULT_PENGURUS_USER,
-                                pengurusPass: appState.authConfig.pengurusPass || DEFAULT_PENGURUS_PASS
-                            }
-                            : { pengurusUser: DEFAULT_PENGURUS_USER, pengurusPass: DEFAULT_PENGURUS_PASS };
-                        appState = createDefaultState();
-                        appState.authConfig = preservedAuth;
+                var btnConfirmResetNow = document.getElementById("btnConfirmResetNow");
+                if (btnConfirmResetNow) {
+                    btnConfirmResetNow.addEventListener("click", function () {
+                        if (!requireEditorAction("mereset data ke pengaturan awal", true)) return;
+                        var fresh = createDefaultState();
+                        if (appState && appState.authConfig) fresh.authConfig = appState.authConfig;
+                        appState = fresh;
                         migrationStatusLabel = "V20 Reset Awal";
                         persistState(appState);
                         closeModal("confirmResetModal");
                         renderAllViews();
-                        setNotice("Data berhasil direset ke awal (38 peserta, 6 pertemuan, iuran Rp 30.000).", "success");
+                        appendAuditLog("Reset data ke pengaturan awal (38 peserta, 6 pertemuan).");
+                        setNotice("Data telah dikembalikan ke pengaturan awal (38 peserta, 6 pertemuan, iuran Rp 30.000).", "success");
                     });
                 }
 
@@ -4081,7 +3658,7 @@
                 if (paymentTable) {
                     paymentTable.addEventListener("change", function (e) {
                         var target = e.target;
-                        if (target && target.hasAttribute("data-pay-pid")) {
+                        if (target && target.matches('input[type="checkbox"][data-pay-pid][data-pay-mid]')) {
                             togglePaymentCheckbox(
                                 target.getAttribute("data-pay-pid"),
                                 target.getAttribute("data-pay-mid"),
@@ -4092,141 +3669,164 @@
 
                     paymentTable.addEventListener("click", function (e) {
                         var target = e.target;
-                        if (!target || !target.closest) return;
+                        if (!target) return;
 
-                        var bulkBtn = target.closest("[data-col-bulk]");
-                        if (bulkBtn) {
-                            setColumnCheckAll(bulkBtn.getAttribute("data-col-mid"), bulkBtn.getAttribute("data-col-bulk") === "check");
-                            return;
-                        }
-
-                        var delColBtn = target.closest("[data-del-mid]");
-                        if (delColBtn) {
-                            deleteMeetingById(delColBtn.getAttribute("data-del-mid"));
+                        var inlineSpan = target.closest("[data-inline-pid][data-inline-field]");
+                        if (inlineSpan) {
+                            e.stopPropagation();
+                            startInlineFieldEdit(inlineSpan);
                             return;
                         }
 
                         var dateBtn = target.closest("[data-edit-date]");
                         if (dateBtn) {
+                            e.stopPropagation();
                             startInlineDateEdit(dateBtn);
                             return;
                         }
 
-                        var inlineSpan = target.closest("[data-inline-pid]");
-                        if (inlineSpan) {
-                            startInlineFieldEdit(inlineSpan);
+                        var colBulkBtn = target.closest("[data-col-bulk][data-col-mid]");
+                        if (colBulkBtn) {
+                            setColumnCheckAll(colBulkBtn.getAttribute("data-col-mid"), colBulkBtn.getAttribute("data-col-bulk") === "check");
                             return;
                         }
 
-                        var editBtn = target.closest("[data-edit-pid]");
-                        if (editBtn) {
-                            openEditParticipantModal(editBtn.getAttribute("data-edit-pid"));
+                        var delMidBtn = target.closest("[data-del-mid]");
+                        if (delMidBtn) {
+                            deleteMeetingById(delMidBtn.getAttribute("data-del-mid"));
                             return;
                         }
 
-                        var delPBtn = target.closest("[data-del-pid]");
-                        if (delPBtn) deleteParticipant(delPBtn.getAttribute("data-del-pid"));
+                        var editPidBtn = target.closest("[data-edit-pid]");
+                        if (editPidBtn) {
+                            openEditParticipantModal(editPidBtn.getAttribute("data-edit-pid"));
+                            return;
+                        }
+
+                        var delPidBtn = target.closest("[data-del-pid]");
+                        if (delPidBtn) {
+                            deleteParticipant(delPidBtn.getAttribute("data-del-pid"));
+                        }
                     });
                 }
 
-                var recipientTable = document.getElementById("recipientBelowTable");
-                if (recipientTable) {
-                    recipientTable.addEventListener("change", function (e) {
+                var recipientBelowTable = document.getElementById("recipientBelowTable");
+                if (recipientBelowTable) {
+                    recipientBelowTable.addEventListener("click", function (e) {
+                        var dateBtn = e.target && e.target.closest ? e.target.closest("[data-edit-date]") : null;
+                        if (dateBtn) {
+                            e.stopPropagation();
+                            startInlineDateEdit(dateBtn);
+                        }
+                    });
+
+                    recipientBelowTable.addEventListener("input", function (e) {
                         var target = e.target;
-                        if (target && target.hasAttribute("data-rec-select")) {
-                            if (!requireEditorAction("mengubah penerima arisan")) {
+                        if (!target || !target.matches('input[data-rec-input]')) return;
+                        if (!requireEditorAction("mengubah nama penerima arisan", true)) {
+                            renderAllViews();
+                            return;
+                        }
+                        var mid = target.getAttribute("data-rec-input");
+                        var found = findMeeting(mid);
+                        if (!found) return;
+                        found.meeting.recipient = target.value;
+                        persistState(appState);
+
+                        var cell = target.closest("td");
+                        var matchedP = findMatchedParticipant(target.value);
+                        var isMatch = Boolean(matchedP);
+                        if (cell) {
+                            cell.className = isMatch ? "rec-matched-green" : "";
+                            var tagEl = cell.querySelector(".rec-match-tag");
+                            if (tagEl) {
+                                if (isMatch) {
+                                    tagEl.className = "rec-match-tag is-cocok";
+                                    tagEl.textContent = "SUDAH DAPAT / COCOK";
+                                } else if (target.value.trim() !== "") {
+                                    tagEl.className = "rec-match-tag is-belum";
+                                    tagEl.textContent = "BELUM COCOK DAFTAR";
+                                } else {
+                                    tagEl.className = "rec-match-tag is-belum";
+                                    tagEl.textContent = "KOSONG";
+                                }
+                            }
+                            var selEl = cell.querySelector("select[data-rec-select]");
+                            if (selEl) {
+                                selEl.value = matchedP ? matchedP.name : "";
+                            }
+                        }
+                    });
+
+                    recipientBelowTable.addEventListener("change", function (e) {
+                        var target = e.target;
+                        if (!target) return;
+
+                        if (target.matches('select[data-rec-select]')) {
+                            if (!requireEditorAction("memilih penerima arisan", true)) {
                                 renderAllViews();
                                 return;
                             }
                             var mid = target.getAttribute("data-rec-select");
                             var found = findMeeting(mid);
-                            if (found) {
-                                found.meeting.recipient = target.value;
-                                persistState(appState);
-                                renderAllViews();
-                                var matched = findMatchedParticipant(target.value);
-                                setNotice(
-                                    "Penerima P" + (found.index + 1) + " diatur ke '" + (target.value || "-") + "'" +
-                                    (matched ? " — SUDAH DAPAT / COCOK (hijau)." : ""),
-                                    "success"
-                                );
-                            }
-                        }
-                    });
-
-                    recipientTable.addEventListener("input", function (e) {
-                        var target = e.target;
-                        if (target && target.hasAttribute("data-rec-input")) {
-                            if (!requireEditorAction("mengubah penerima arisan")) {
+                            if (!found) return;
+                            found.meeting.recipient = target.value;
+                            persistState(appState);
+                            renderAllViews();
+                            setNotice(
+                                "Penerima arisan P" + (found.index + 1) + " (" + found.meeting.date + ") diatur ke: " +
+                                (target.value || "(Kosong)") + ".",
+                                "success"
+                            );
+                        } else if (target.matches('input[data-rec-input]')) {
+                            if (!requireEditorAction("mengubah nama penerima arisan", true)) {
                                 renderAllViews();
                                 return;
                             }
-                            var midInp = target.getAttribute("data-rec-input");
-                            var foundInp = findMeeting(midInp);
-                            if (foundInp) {
-                                foundInp.meeting.recipient = target.value;
-                                persistState(appState);
-                                renderAllViews();
-                                var refocused = recipientTable.querySelector('[data-rec-input="' + midInp + '"]');
-                                if (refocused) {
-                                    refocused.focus();
-                                    var len = refocused.value.length;
-                                    try { refocused.setSelectionRange(len, len); } catch (ignoreErr) {}
-                                }
-                            }
+                            var mid2 = target.getAttribute("data-rec-input");
+                            var found2 = findMeeting(mid2);
+                            if (!found2) return;
+                            found2.meeting.recipient = target.value.trim();
+                            persistState(appState);
+                            renderAllViews();
                         }
-                    });
-
-                    recipientTable.addEventListener("click", function (e) {
-                        var dateBtn = e.target && e.target.closest ? e.target.closest("[data-edit-date]") : null;
-                        if (dateBtn) startInlineDateEdit(dateBtn);
                     });
                 }
 
-                document.addEventListener("click", function (e) {
-                    var closer = e.target && e.target.closest ? e.target.closest("[data-close-modal]") : null;
-                    if (closer) closeModal(closer.getAttribute("data-close-modal"));
+                document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        closeModal(btn.getAttribute("data-close-modal"));
+                    });
+                });
+
+                document.querySelectorAll(".modal-backdrop").forEach(function (backdrop) {
+                    backdrop.addEventListener("click", function (e) {
+                        if (e.target === backdrop) backdrop.classList.remove("is-open");
+                    });
                 });
 
                 document.addEventListener("keydown", function (e) {
-                    if ((e.ctrlKey || e.metaKey) && String(e.key || "").toLowerCase() === "k") {
-                        e.preventDefault();
-                        var panel1 = document.getElementById("panelDataPeserta");
-                        var toggle1 = document.getElementById("toggleMenuDataPeserta");
-                        var searchEl = document.getElementById("searchInput");
-                        if (panel1 && !panel1.classList.contains("is-open") && toggle1) toggle1.click();
-                        if (searchEl) {
-                            searchEl.focus();
-                            searchEl.select();
-                        }
+                    if (e.key === "Escape") {
+                        document.querySelectorAll(".modal-backdrop.is-open").forEach(function (m) {
+                            m.classList.remove("is-open");
+                        });
                     }
                 });
-
-                var msgEl = document.getElementById("feedbackMessage");
-                if (msgEl && window.MutationObserver) {
-                    var observer = new MutationObserver(function () {
-                        var txt = msgEl.textContent || "";
-                        if (txt && txt.indexOf("Mode Publik / Lihat Saja:") !== 0) appendAuditLog(txt);
-                    });
-                    observer.observe(msgEl, { childList: true, characterData: true, subtree: true });
-                }
             }
 
             function startApp() {
-                if (hasBootstrapped) {
-                    renderAllViews();
-                    return;
-                }
+                if (hasBootstrapped) return;
                 hasBootstrapped = true;
-                try {
-                    wireAllEvents();
-                    renderAllViews();
-                    pullStateFromFirebase(true, true);
-                } catch (err) {
-                    appState = createDefaultState();
-                    renderAllViews();
-                    setNotice("Mode aman aktif: " + err.message, "error");
-                }
+
+                wireAllEvents();
+                renderAllViews();
+                setupRealtimeCloudListener();
+
+                pullStateFromFirebase(true, true).then(function (remoteNorm) {
+                    if (!remoteNorm) {
+                        renderAllViews();
+                    }
+                });
             }
 
             if (document.readyState === "loading") {
