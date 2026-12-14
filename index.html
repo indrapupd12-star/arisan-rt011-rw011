@@ -250,6 +250,7 @@
             z-index: 2;
         }
         .foot-row-collected td { background-color: #f0fdf4 !important; }
+        .foot-row-unpaid td { background-color: #fffafa !important; }
 
         .col-left { text-align: left; }
         .col-right { text-align: right; }
@@ -2233,7 +2234,13 @@
                 var thead = document.getElementById("paymentThead");
                 var tbody = document.getElementById("paymentTbody");
                 var tfoot = document.getElementById("paymentTfoot");
+                var tableEl = document.getElementById("paymentTable");
                 if (!thead || !tbody || !tfoot) return;
+
+                if (tableEl) {
+                    delete tableEl.dataset.baseWidth;
+                    delete tableEl.dataset.baseHeight;
+                }
 
                 var editable = canEdit();
                 var lockClass = editable ? "" : " is-role-locked";
@@ -2248,7 +2255,7 @@
                 for (i = 0; i < appState.meetings.length; i++) {
                     m = appState.meetings[i];
                     headHtml +=
-                        "<th class='mtg-header-cell'>" +
+                        "<th class='mtg-header-cell' data-col-meeting='" + escapeAttr(m.id) + "'>" +
                         "<span class='mtg-title-line'>P" + (i + 1) + "</span>" +
                         "<div class='mtg-date-line'>" +
                         "<button type='button' class='date-pill-btn' data-edit-date='" + escapeAttr(m.id) + "' title='Klik untuk edit tanggal P" + (i + 1) + "'>" +
@@ -2327,13 +2334,13 @@
                             winnerSubTag = isMatchedInCol ? "<span class='winner-cell-tag'>SUDAH DAPAT / COCOK</span>" : "";
 
                             bodyHtml +=
-                                "<td class='" + cellClasses.join(" ") + "'>" +
+                                "<td class='" + cellClasses.join(" ") + "' data-cell-meeting='" + escapeAttr(m.id) + "'>" +
                                 "<input type='checkbox' class='pay-checkbox' " +
                                 "data-pay-pid='" + escapeAttr(p.id) + "' " +
                                 "data-pay-mid='" + escapeAttr(m.id) + "'" +
                                 checkedAttr +
                                 disabledAttr +
-                                " aria-label='Pembayaran " + escapeAttr(p.name) + " P" + (j + 1) + "'>" +
+                                " aria-label='Pembayaran " + escapeAttr(p.name) + " P" + (j + 1) + " (" + escapeAttr(m.date) + ")'>" +
                                 winnerSubTag +
                                 "</td>";
                         }
@@ -2360,7 +2367,7 @@
                 tbody.innerHTML = bodyHtml;
 
                 var collectedRow = "<tr class='foot-row-collected'><td colspan='3' class='text-right'>TERKUMPUL / PERTEMUAN:</td>";
-                var unpaidRow = "<tr><td colspan='3' class='text-right'>BELUM BAYAR / PERTEMUAN:</td>";
+                var unpaidRow = "<tr class='foot-row-unpaid'><td colspan='3' class='text-right'>BELUM BAYAR / PERTEMUAN:</td>";
                 var totalCollectedAll = 0;
 
                 for (j = 0; j < appState.meetings.length; j++) {
@@ -2375,9 +2382,11 @@
                     var colUnpaidRp = unpaidInCol * appState.feePerMeeting;
                     totalCollectedAll += colCollectedRp;
 
-                    collectedRow += "<td class='text-right text-success-bold'>" + formatRupiah(colCollectedRp) + "</td>";
-                    unpaidRow += "<td class='text-center " + (unpaidInCol > 0 ? "text-danger-bold" : "text-success-bold") + "'>" +
-                        (unpaidInCol > 0 ? unpaidInCol + " (" + formatRupiah(colUnpaidRp) + ")" : "LUNAS") +
+                    collectedRow += "<td class='text-right text-success-bold' data-foot-collected='" + escapeAttr(m.id) + "'>" +
+                        formatRupiah(colCollectedRp) +
+                        "</td>";
+                    unpaidRow += "<td class='text-center " + (unpaidInCol > 0 ? "text-danger-bold" : "text-success-bold") + "' data-foot-unpaid='" + escapeAttr(m.id) + "' title='P" + (j + 1) + " (" + escapeAttr(m.date) + ")'>" +
+                        (unpaidInCol > 0 ? formatRupiah(colUnpaidRp) + " (" + unpaidInCol + " org)" : "LUNAS") +
                         "</td>";
                 }
 
@@ -2393,7 +2402,7 @@
                     "<td class='text-center'>" +
                     (globalSum.totalArrearsRp === 0
                         ? "<span class='badge-lunas'>LUNAS</span>"
-                        : "<span class='badge-belum-lunas'>BELUM LUNAS</span>") +
+                        : "<span class='badge-belum-lunas'>BELUM LUNAS (" + globalSum.totalUnpaidItems + ")</span>") +
                     "</td>" +
                     "<td class='no-print-col'></td></tr>";
 
@@ -2402,17 +2411,31 @@
 
             function applyZoomToCanvas(canvasEl, scaleVal) {
                 if (!canvasEl) return;
-                canvasEl.style.transform = "scale(" + scaleVal + ")";
-                canvasEl.style.transformOrigin = "top left";
-
                 var tableEl = canvasEl.querySelector("table");
                 if (tableEl) {
-                    var naturalWidth = tableEl.offsetWidth || tableEl.scrollWidth || 980;
-                    var naturalHeight = tableEl.offsetHeight || tableEl.scrollHeight || 400;
+                    if (!tableEl.dataset.baseWidth || !tableEl.dataset.baseHeight) {
+                        var prevTransform = tableEl.style.transform;
+                        var prevWidth = tableEl.style.width;
+                        tableEl.style.transform = "none";
+                        tableEl.style.width = "auto";
+                        var w = Math.max(980, tableEl.scrollWidth || tableEl.offsetWidth || 980);
+                        var h = Math.max(200, tableEl.scrollHeight || tableEl.offsetHeight || 300);
+                        tableEl.dataset.baseWidth = String(w);
+                        tableEl.dataset.baseHeight = String(h);
+                        tableEl.style.width = prevWidth;
+                        tableEl.style.transform = prevTransform;
+                    }
+                    var naturalWidth = Number(tableEl.dataset.baseWidth) || 980;
+                    var naturalHeight = Number(tableEl.dataset.baseHeight) || 300;
+                    tableEl.style.width = naturalWidth + "px";
+                    tableEl.style.transform = "scale(" + scaleVal + ")";
+                    tableEl.style.transformOrigin = "top left";
+                    canvasEl.style.minWidth = "0";
                     canvasEl.style.width = Math.round(naturalWidth * scaleVal) + "px";
                     canvasEl.style.height = Math.round(naturalHeight * scaleVal) + "px";
-                    tableEl.style.width = naturalWidth + "px";
-                    tableEl.style.transform = "none";
+                } else {
+                    canvasEl.style.transform = "scale(" + scaleVal + ")";
+                    canvasEl.style.transformOrigin = "top left";
                 }
             }
 
@@ -2476,6 +2499,11 @@
                 });
 
                 window.addEventListener("resize", function () {
+                    var recTable = document.getElementById("recipientBelowTable");
+                    if (recTable) {
+                        delete recTable.dataset.baseWidth;
+                        delete recTable.dataset.baseHeight;
+                    }
                     updateTableZoom(currentZoom, false);
                 });
             }
